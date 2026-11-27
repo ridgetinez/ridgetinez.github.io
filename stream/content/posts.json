@@ -2,6 +2,24 @@
   "version": 1,
   "posts": [
     {
+      "id": "20261127-2345",
+      "body": "I've got a hold of the family Insta360. Timelapse mode of me studying goes crazy for focusing and making sure the video looks good.",
+      "tags": [],
+      "links": [],
+      "created_at": "2026-11-27T12:45:00.000Z",
+      "attachments": []
+    },
+    {
+      "id": "20261127-2335",
+      "body": "Aaand we're back! Only one problem today, though in my defence, it was a tough one as the first problem back into considering the break. \n\n> **Problem.** Two semicircles with centres $P$ and $Q$ and radii $6$ and $4$, respectively, sit along the diameter of a larger semicircle. They are tangent to each other and to the larger semicircle. A common tangent to the two smaller semicircles meets the larger arc at $L$ and $M$. Find $LM$.\n\nI first approached it by breaking it up into three sections: the middle section between the points of tangency and then the two remaining portions. The middle section is easier to compute noting that we can make a rectangle, but I couldn't get the outer sections at all. Tried a bunch of other observations, but nothing clicked. I gave into using the socratic tutor skill to hopefully interactively get to a solution, and I learnt that it's relatively simple in hindsight.\n\nThe high level is that we compute the length of LM as a whole instead of parts. Let the enclosing semicircle have center O. From the information given, it has radius 10, and joining O to L and M forms an isosceles triangle. Dropping a perpendicular from O to LM, called H gives us some right triangles to start applying Pythagoras, but all we need to find is OH. OH can be found by looking at P to LM and Q to LM and noticing we can make similar triangles here to find what OH is.\n\nThe higher level learning / observation I missed was tunnel visioning on solving the length by parts, and not actually giving a whole length expression a go. Had I actually looked into that properly, I'm pretty sure I would've cracked this one too.",
+      "tags": [
+        "math"
+      ],
+      "links": [],
+      "created_at": "2026-11-27T12:35:00.000Z",
+      "attachments": []
+    },
+    {
       "id": "20261110-1544",
       "body": "Just prepping today. Mood takes a plunge if I leave two problems unresolved because they were a bit too hard lol. Happened with question 386, and also with a thought experiment around how long it would take for 10,000 outbound call requests to be fulfilled if each call connects immediately and takes 120 seconds and we have an upper limit rate of 10 calls / second. Suppose the system can only has capacity for 1000 call slots (this is just how we've modelled it, this would be found by load testing), of which 400 are reserved for inbound calls. 90 seconds in, 500 additional call slots come online (suppose this is a autoscale event completing) and remain online. Reminds me a lot of networks and packet propagation calculations.",
       "tags": [],
