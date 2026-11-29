@@ -2,6 +2,22 @@
   "version": 1,
   "posts": [
     {
+      "id": "20261129-2359",
+      "body": "Two more problems. Too many damn lines.\n\n![Triangle ABC with D on AB, F on AC, E on CB, and G on BH. Segments CD, FB, FH, FG, AE and EH are drawn.](/diagrams/c8eefc16c6d3ac66337907a0156d0132aa8a5a27a9aa2319e50c97e8e1f2b1d3.svg)",
+      "tags": [
+        "math"
+      ],
+      "links": [],
+      "created_at": "2026-11-29T12:59:00.000Z",
+      "attachments": [],
+      "diagrams": [
+        {
+          "filename": "c8eefc16c6d3ac66337907a0156d0132aa8a5a27a9aa2319e50c97e8e1f2b1d3.svg",
+          "alt": "Triangle ABC with D on AB, F on AC, E on CB, and G on BH. Segments CD, FB, FH, FG, AE and EH are drawn."
+        }
+      ]
+    },
+    {
       "id": "20261129-0945",
       "body": "Clocked in 4 problems. The most important problem solving technique is breaking the question down into equivalent questions that are more answerable. For example in this circumcenter question:\n\n> **Problem 390 (AHSME 1966).** Triangle $ABC$ is inscribed in a circle with center $O$. A circle with center $I$ is inscribed in $\\triangle ABC$. Extend $AI$ to meet the larger circle at $D$. Prove that $D$ is the circumcenter of $\\triangle CIB$.\n\nI broke down all the definitions, and then recombobulated it back up into a different question that was easier to answer.\n- Circumscribed is to wrap a shape around another shape (with no distortions) such that the inner shape's vertices lie on the outer shape's edges.\n- The circumcenter of a triangle is the intersection of its perpendicular bisectors.\n- This is because perpendicular bisectors are defined as the set of points where the point is equidistant from both ends of the segment we're bisecting. At the circumcenter, this would mean all the triangle's vertices would be equidistant, and a circle can be formed with center at that point, and with radius equal to this distance.\n- Therefore, for a candidate point to be a circumcenter, we only need to show that it's equidistant from all the vertices of the triangle. All the definitions I unravelled got me to the core of what a circumcenter is, and allowed me reformulate the question to: \"show that point $D$ is equidistant from $C$, $I$ and $B$\".\n\nIt's pretty satisfying when you're purposeful with how you structure your thinking and it gets to a fruitful and convincing path to explore. Pretty much all problems should be thought of this way -- what's an equivalent question that's easier to answer?\n\nAlso just getting more familiar with circle angle identities would be useful for more angles to pop out at me. Friendly reminder note in case you hit another circle problem and you're not immediately reaching for filling out all the angles you can.",
       "tags": [
