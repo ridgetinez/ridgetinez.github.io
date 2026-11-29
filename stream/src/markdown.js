@@ -48,9 +48,25 @@ const math = (tokens, index, displayMode) => {
   try { return katex.renderToString(tokens[index].content, { displayMode, throwOnError: false, trust: false, strict: 'ignore', maxExpand: 1000, maxSize: 20 }); }
   catch { return `<code>${escapeHTML(tokens[index].content)}</code>`; }
 };
+// Group point and segment labels with the prose punctuation that follows them.
+md.core.ruler.push('ridge_label_punctuation', state => {
+  for (const block of state.tokens) {
+    const children = block.children || [];
+    for (let i = 1; i < children.length; i++) {
+      const label = children[i - 1], text = children[i];
+      if (label.type !== 'ridge_math' || !/^[A-Za-z]+$/.test(label.content) || text.type !== 'text') continue;
+      const suffix = text.content.match(/^[,.;:!?%)\]}'"’”]+/u)?.[0];
+      if (!suffix) continue;
+      label.meta = { ...label.meta, punctuation: suffix };
+      text.content = text.content.slice(suffix.length);
+    }
+  }
+});
+
 md.renderer.rules.ridge_math = (tokens, index) => {
   const rendered = math(tokens, index, false);
-  // KaTeX ends in an inline box. Keep adjacent prose punctuation on its line.
+  const suffix = tokens[index].meta?.punctuation;
+  if (suffix) return `<span style="display:inline-block;white-space:nowrap">${rendered}${escapeHTML(suffix)}</span>`;
   const next = tokens[index + 1];
   return next?.type === 'text' && /^[,.;:!?%)\]}'"’”]/u.test(next.content)
     ? rendered + '&#8288;'
