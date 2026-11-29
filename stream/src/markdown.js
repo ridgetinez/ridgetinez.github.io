@@ -48,7 +48,14 @@ const math = (tokens, index, displayMode) => {
   try { return katex.renderToString(tokens[index].content, { displayMode, throwOnError: false, trust: false, strict: 'ignore', maxExpand: 1000, maxSize: 20 }); }
   catch { return `<code>${escapeHTML(tokens[index].content)}</code>`; }
 };
-md.renderer.rules.ridge_math = (tokens, index) => math(tokens, index, false);
+md.renderer.rules.ridge_math = (tokens, index) => {
+  const rendered = math(tokens, index, false);
+  // KaTeX ends in an inline box. Keep adjacent prose punctuation on its line.
+  const next = tokens[index + 1];
+  return next?.type === 'text' && /^[,.;:!?%)\]}'"’”]/u.test(next.content)
+    ? rendered + '&#8288;'
+    : rendered;
+};
 md.renderer.rules.ridge_math_block = (tokens, index) => `<div class="math-block">${math(tokens, index, true)}</div>`;
 
 const defaultLink = md.renderer.rules.link_open || ((tokens, index, options, env, renderer) => renderer.renderToken(tokens, index, options));
