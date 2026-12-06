@@ -20,3 +20,25 @@ for (const note of document.querySelectorAll('.voice-note')) {
   seek.addEventListener('input', () => { if (Number.isFinite(audio.duration)) audio.currentTime = seek.value / 1000 * audio.duration; });
   update();
 }
+
+const milestone = document.querySelector('#entry-20261206-1153 .message');
+if (milestone && 'IntersectionObserver' in window) {
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const line = entry.target;
+      observer.unobserve(line);
+      if (!motion.matches) continue;
+      const opening = line === milestone.firstElementChild;
+      line.animate([
+        { transform: opening ? 'translateY(3px)' : 'translateX(-3px)', opacity: 0.76 },
+        { transform: opening ? 'translateY(-1px)' : 'translateX(0)', opacity: 1, offset: 0.7 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: opening ? 780 : 650, easing: 'ease-out' });
+    }
+  }, { threshold: 0.9 });
+  for (const line of [milestone.firstElementChild, milestone.lastElementChild]) {
+    if (line?.matches('p')) observer.observe(line);
+  }
+}
