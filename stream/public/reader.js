@@ -21,6 +21,35 @@ for (const note of document.querySelectorAll('.voice-note')) {
   update();
 }
 
+function scatterConfetti(line) {
+  const anchor = document.createElement('span');
+  anchor.className = 'geometry-confetti';
+  anchor.setAttribute('aria-hidden', 'true');
+  line.append(anchor);
+
+  const colours = ['var(--link)', 'var(--muted)', 'var(--ink)'];
+  const count = 9;
+  const flights = [];
+  for (let i = 0; i < count; i++) {
+    const fleck = document.createElement('i');
+    anchor.append(fleck);
+    const angle = (-155 + i * 17) * Math.PI / 180;
+    const radius = 16 + (i * 7) % 13;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    const spin = (i % 2 ? 1 : -1) * (50 + i * 13);
+    const colour = colours[i % colours.length];
+    const flight = fleck.animate([
+      { transform: 'scale(.35)', opacity: 0, backgroundColor: colour },
+      { opacity: 0.85, offset: 0.12 },
+      { transform: `translate(${x}px, ${y}px) rotate(${spin}deg)`, opacity: 0.8, offset: 0.62 },
+      { transform: `translate(${x * 1.22}px, ${y + 9}px) rotate(${spin * 1.65}deg)`, opacity: 0, backgroundColor: colour }
+    ], { duration: 820 + (i % 3) * 60, easing: 'ease-out' });
+    flights.push(flight.finished);
+  }
+  Promise.allSettled(flights).then(() => anchor.remove());
+}
+
 const milestone = document.querySelector('#entry-20261206-1153 .message');
 if (milestone && 'IntersectionObserver' in window) {
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
@@ -30,12 +59,7 @@ if (milestone && 'IntersectionObserver' in window) {
       const line = entry.target;
       observer.unobserve(line);
       if (!motion.matches) continue;
-      const opening = line === milestone.firstElementChild;
-      line.animate([
-        { transform: opening ? 'translateY(3px)' : 'translateX(-3px)', opacity: 0.76 },
-        { transform: opening ? 'translateY(-1px)' : 'translateX(0)', opacity: 1, offset: 0.7 },
-        { transform: 'none', opacity: 1 }
-      ], { duration: opening ? 780 : 650, easing: 'ease-out' });
+      scatterConfetti(line);
     }
   }, { threshold: 0.9 });
   for (const line of [milestone.firstElementChild, milestone.lastElementChild]) {

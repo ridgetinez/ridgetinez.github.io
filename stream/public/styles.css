@@ -62,3 +62,8 @@ footer{display:flex;gap:18px}
 .geometry-diagram [stroke="#5e785d"]{stroke:light-dark(#5e785d,#a8b69d)}
 .geometry-diagram [fill="#5e785d"]{fill:light-dark(#5e785d,#a8b69d)}
 @media(max-width:560px){.geometry-diagram{margin:20px auto}}
+
+.geometry-confetti { display: inline-block; position: relative; width: 0; pointer-events: none; }
+.geometry-confetti i { position: absolute; left: 0.65em; bottom: 0.4em; width: 2px; height: 4px; border-radius: 1px; opacity: 0; }
+.geometry-confetti i:nth-child(3n) { width: 3px; height: 3px; }
+@media (prefers-reduced-motion: reduce) { .geometry-confetti { display: none; } }
