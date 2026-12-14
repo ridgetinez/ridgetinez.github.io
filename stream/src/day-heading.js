@@ -108,16 +108,12 @@ function renderCard({ front, back }) {
     `<div class="day-anki-card day-anki-front"><span class="day-anki-face">${renderCardFace(front)}</span></div>`;
 }
 
-export function renderDayCards(cards, { collapsed = false } = {}) {
+export function renderDayCards(cards, { permalink = false } = {}) {
   if (!cards?.length) return '';
   const label = `${cards.length} Anki ${cards.length === 1 ? 'card' : 'cards'}`;
-  if (collapsed) {
-    return `<section class="day-anki"><details class="anki-more"><summary>${label} from this day</summary>${cards.map(renderCard).join('')}</details></section>`;
-  }
   const newest = cards[0].created_at, oldest = cards.at(-1).created_at;
   const clock = at => `<time datetime="${e(at)}">${cardClock.format(new Date(at))}</time>`;
-  const range = newest && oldest ? (oldest === newest ? clock(newest) : `${clock(oldest)}–${clock(newest)}`) : '';
-  const extra = cards.length - 3;
-  const more = extra > 0 ? `<details class="anki-more"><summary>${extra} more ${extra === 1 ? 'card' : 'cards'}</summary>${cards.slice(3).map(renderCard).join('')}</details>` : '';
-  return `<section class="day-anki"><h3 class="entry-meta">${range ? `<span class="entry-time">${range}</span>` : ''}<span class="anki-label">${label}</span></h3>${cards.slice(0,3).map(renderCard).join('')}${more}</section>`;
+  const range = !permalink && newest && oldest ? (oldest === newest ? clock(newest) : `${clock(oldest)}–${clock(newest)}`) : '';
+  const time = range ? `<span class="entry-time">${range}</span>` : '';
+  return `<details class="day-anki"><summary>${time}${label}${permalink ? ' from this day' : ''}</summary>${cards.map(renderCard).join('')}</details>`;
 }

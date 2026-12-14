@@ -49,14 +49,16 @@ footer{display:flex;gap:18px}
 .day-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .day-anki-stats{display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .day-anki-name{color:var(--nasturtium);font-weight:550}
-.day-anki{margin:0 0 36px}
-.day-anki h3{margin:0 0 7px;font-weight:400}
-.day-anki .entry-time{min-height:0}
-.anki-label{display:inline-flex;align-items:center;gap:6px;font-size:11px;line-height:18px;padding:2px 7px;border-radius:5px;background:var(--nasturtium-wash);color:var(--nasturtium)}
-.anki-label::before{content:"";width:10px;height:7px;border:1px solid currentColor;border-radius:2px;box-shadow:-2px 2px 0 -1px var(--nasturtium-wash),-2px 2px currentColor;margin:-2px 0 0 2px}
+.day-anki{margin:0 0 28px}
+.day-anki .entry-time{min-height:0;margin-right:5px}
+.day-header+.day-anki{margin-top:-12px}
+.day-group:has(>.day-anki:last-child:not([open]))+.day-group{margin-top:32px}
 .day-anki summary{cursor:pointer}
-.anki-more>summary{width:fit-content;font-size:12px;line-height:24px;color:var(--muted);padding:4px 0}
-.anki-more>summary:hover{color:var(--nasturtium)}
+.day-anki>summary{display:flex;align-items:center;gap:8px;list-style:none;width:fit-content;font-size:12px;line-height:24px;color:var(--muted);padding:5px 5px 5px 0}
+.day-anki>summary::-webkit-details-marker{display:none}
+.day-anki>summary::after{content:"";width:6px;height:6px;transform:rotate(-45deg);border-inline-end:1px solid;border-block-end:1px solid}
+.day-anki[open]>summary::after{transform:rotate(45deg) translate(-1px,-1px)}
+.day-anki>summary:is(:hover,:focus-visible),.day-anki[open]>summary{color:var(--ink)}
 .day-anki-card summary,.day-anki-front{padding:8px 0;font-size:16px;line-height:25px}
 .day-anki-card summary{display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:7px;list-style:none}
 .day-anki-card summary::-webkit-details-marker{display:none}
@@ -72,10 +74,6 @@ footer{display:flex;gap:18px}
 .day-anki-answer li::marker{color:var(--nasturtium);font-size:.9em}
 .day-anki-face code{background:var(--wash);border-radius:4px;padding:1px 4px;font-size:.9em}
 .day-anki summary:focus-visible{outline-offset:1px;border-radius:4px}
-.anki-more>summary{list-style:none;display:flex;align-items:center;gap:7px}
-.anki-more>summary::-webkit-details-marker{display:none}
-.anki-more>summary::before{content:"+";width:10px;text-align:center;color:var(--nasturtium);font-size:15px}
-.anki-more[open]>summary::before{content:"−"}
 .day-anki-face .katex-display{margin:.3em 0}
 @media(pointer:coarse){.day-anki summary{padding-block:10px;min-height:44px}}
 .day-anki-face .katex{font-size:1em}

@@ -75,7 +75,7 @@ export function renderPage({ posts, tags, store, config, editor = false, csrf = 
       const weather = config.dayWeather?.get(key);
       const anki = config.ankiDays?.get(key);
       heading = `${day ? '</section>' : ''}<section class="day-group" id="day-${e(key)}">${renderDayHeading(key, dayFormat.format(new Date(post.created_at)), weather, config.dayMoods?.get(key), anki)}`;
-      if (single) heading += renderDayCards(anki?.cards, { collapsed:true });
+      if (single) heading += renderDayCards(anki?.cards, { permalink:true });
       day = key;
     }
     if (post.ankiDate) return heading + renderDayCards(post.cards);
