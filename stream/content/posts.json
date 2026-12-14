@@ -386,5 +386,138 @@
       "created_at": "2026-10-27T21:00:00.000Z",
       "attachments": []
     }
-  ]
+  ],
+  "ankiDays": {
+    "2026-12-14": {
+      "due": 0,
+      "reviewed": 19,
+      "cards": [
+        {
+          "front": "What are load parameters?",
+          "back": "Numebrs that are used to describe the load on the system. This could be number of requests per second to the web server, the ratio of reads and writes to the database, the concurrent number of voice calls in a cascaded voice serving system.",
+          "created_at": "2026-12-14T11:21:00.000Z"
+        },
+        {
+          "front": "A hypothetical twitter implementation when someone posts a tweet, is to look up all the people who follow that user, and insert the new tweet into each of their home timeline caches. What's a potential problem with this?",
+          "back": "Accounts that have large number of followers (millions on millions) are often chattier accounts, and would require a write to each one of the followers home timeline cache. Twitter takes a hybrid approach where these larger accounts forgo eagerly writing to caches, and instead the cached home timeline cached results are merged with on-demand requests for posts from larger accounts.",
+          "created_at": "2026-12-14T11:25:00.000Z"
+        }
+      ]
+    },
+    "2026-12-13": {
+      "reviewed": 21,
+      "cards": [
+        {
+          "front": "If MTTF means mean time to failure for a disk (measured in years), then intuitively what is 1/MTTF",
+          "back": "1/MTTF is a rate: the number of failures we expect per year.\nIf MTTF = 1 year, then we'd expect 1 failure per year.\nIf MTTF = 20 years, then we'd expect 0.05 failures per year.\nIf MTTF = 0.5, then we'd expect 2 failures per year.",
+          "created_at": "2026-12-13T11:19:00.000Z"
+        },
+        {
+          "front": "Why is 1/MTTF not a probability but a rate?",
+          "back": "Probability values must range from 0 to 1. When MTTF is less than 1, the failure rate is greater than 1. Intuitively this is the number of failures in one year.",
+          "created_at": "2026-12-13T11:20:00.000Z"
+        },
+        {
+          "front": "Hard disks are reported as having a mean time to failure (MTTF) of about 10 to 50 years. On a storage cluster with 10,000 disks, how many disk failures should we expect per year?",
+          "back": "For simplicity, we'll say that MTTF is 30 years. Then the disk failure rate when considering a single disk is 1/30 or 0.03 disk failures per year. In a fleet of 10,000 disks, these failures sum together (independent) and give 300 disk failures / year (assumes that the failed disks are replaced immediately so you always have 10,000 in the fleet). If distributed evenly across the year, this is close to a disk failure every day.",
+          "created_at": "2026-12-13T11:25:00.000Z"
+        },
+        {
+          "front": "What is redundancy, and how can it reduce the failure rate in a system?",
+          "back": "Redundancy is having more of the same components in a system in order to withstand faults of any one component in the set. It's designed so that if a subset of components fail, the duplicate working components can compensate and the overall system is still available, thereby avoiding a failure and decreasing failure rate.",
+          "created_at": "2026-12-13T11:27:00.000Z"
+        },
+        {
+          "front": "What is a systematic error? Provide an example.",
+          "back": "A fault due to incorrect assumptions made of the system, or caused by other faults in the system. For example, edge case scenarios that aren't handled e.g. assuming that the year will always start with the digit `2`, or a dependency slows down / fails (assumes dependency always available), or greedy process eating up resources and starving other processes (assumed resources always exists)",
+          "created_at": "2026-12-13T11:38:00.000Z"
+        },
+        {
+          "front": "How can we reduce human errors from causing system wide failures?",
+          "back": "- Design systems that minimise opportunities for error. Correct interfaces, remove humans from the loop, easy to do the right thing / impossible to do the wrong thing.\n- Decouple where people make mistakes from where they cause failures. This means providing sandboxes that humans can experiment within to gain more confidence in changes.\n- Test thoroughly at all levels e.g. try to expect / fuzz what inputs can be given.\n- In the case that a system wide failure does happen, have protocols in place to minimise the impact / reduce recovery time, e.g. fast rollbacks or recomputing data in case of derived data loss.\n- Setup detail and clear monitoring to know when errors are occurring. Can be used to shepard human changes in a safe manner.\n- Good management, training and culture.",
+          "created_at": "2026-12-13T11:43:00.000Z"
+        }
+      ]
+    },
+    "2026-12-12": {
+      "reviewed": 0,
+      "cards": [
+        {
+          "front": "What does it mean for an application to be data-intensive? (as opposed to, compute intensive)",
+          "back": "Data intensive applications deal with large amounts of data, more complicated data and/or has data that changes rapidly.\nThis is opposing compute intensive applications, where the limiting factor for these is more CPU power. Often, adding more CPUs to a data intensive application has minimal benefit.",
+          "created_at": "2026-12-12T10:19:00.000Z"
+        },
+        {
+          "front": "What are five examples of common building blocks that are used when building data intensive applications?",
+          "back": "- Databases: Storing data so that they, or another application can find it again later.\n- Caches: Remember the result of an expensive operation, to speed up reads.\n- Search indexes: Allows users to search data by keyword or filter it in various ways.\n- Stream processing / queueing: Send a message to another process, to be handled asynchronously.\n- Batch processing: Periodically crunch a large amount of accumulated data.",
+          "created_at": "2026-12-12T10:28:00.000Z"
+        },
+        {
+          "front": "While the two are similar, explain the differences between databases and search index systems.",
+          "back": "- Transactional databases usually act as the system of record for applications, while search index systems contain derived data that's easily queryable by some search criteria like keywords / human prose.\n- While databases can implement search index systems, it's helpful to separate the concerns the primary concerns are different (databases are to accurately reflect the stored transactional data), and they both demand different access patterns and throughput goals.",
+          "created_at": "2026-12-12T10:37:00.000Z"
+        },
+        {
+          "front": "Given an example of a query that'd be serviced by a database, and a query that'd be serviced by a search index.",
+          "back": "The details of an order ID 1234 would live in the database. The data for finding products matching a \"running shoes\" query would live in the search index system.",
+          "created_at": "2026-12-12T10:37:00.000Z"
+        },
+        {
+          "front": "Why should we lump categorically different tools like databases, queues, caches etc. under a catch all term like \"data-systems\" instead of using these tool categories?",
+          "back": "1. The lines that used to distinguish the categories are now blurry. Modern tools are optimised for a varity of use-cases that they no longer fit into one category. There are datastores that are all used as message queues like Redis. There are queues with database like durability guarantees (messages are guaranteed to be written if accepted) like Apache Kafka. The catch-all data systems is the next level of abstraction up to describe all such tools.\n2. To meet the demanding requirements of applications, these tools are being deployed and glued together by application code, creating a custom data system composed of these building blocks.",
+          "created_at": "2026-12-12T10:49:00.000Z"
+        },
+        {
+          "front": "Suppose you have a composite data system composed of an in-memory cache, a primary database, and a full text index. Users want the system to guarantee that reads will always see the latest write. How might this be implemented?",
+          "back": "- We have a listener on the primary database that checks all updates operations, and invalidates the cache.\n- Reads serve from the cache when data is cached, otherwise misses go to the primary database.\n- There's a race window: write to X -> read X before cache invalidated -> cache invalidated, so our gaurantee fails. We can solve that by grabbing a fine-grained (to the key) read-write lock.",
+          "created_at": "2026-12-12T10:59:00.000Z"
+        },
+        {
+          "front": "What is reliability?",
+          "back": "The system should continue to work correctly (performing the correct function at the desired level of performance) even in the face of adversity (hardware / software / human faults)",
+          "created_at": "2026-12-12T11:04:00.000Z"
+        },
+        {
+          "front": "What's the difference between a fault and a failure?",
+          "back": "A fault is a component in the system deviating from spec, and can happen to any part of the system (hardware e.g. bitflip / software e.g. off by one error / human e.g. misinput).\nA failure is when a system stops providing its required service.\nWe want to design systems that prevents faults from causing failures.",
+          "created_at": "2026-12-12T11:07:00.000Z"
+        },
+        {
+          "front": "What is scalability?",
+          "back": "How well the system handles growth (in data volume, traffic volume, or complexity) and whether there are reasonable ways of dealing with that growth.",
+          "created_at": "2026-12-12T11:08:00.000Z"
+        },
+        {
+          "front": "What is maintainability?",
+          "back": "Over time, may different people will work on the system (both engineering who adapt the system to new use-cases and operations who maintain the current behaviour) and they should all be able to work on it productively.",
+          "created_at": "2026-12-12T11:09:00.000Z"
+        },
+        {
+          "front": "What does it mean to be fault tolerant?",
+          "back": "A system that can experience faults, but continue to operate correctly (without failures) is fault tolerant in that regard.",
+          "created_at": "2026-12-12T11:10:00.000Z"
+        },
+        {
+          "front": "How could increasing the rate of faults by triggering them deliberately make your system more resilient / fault-tolerant?",
+          "back": "- Exercises and tests the error handling pathways aka fault tolerant machinery regularly.\n- Increases confidence that it can handle faults when they occur naturally.\n- Netflix Chaos Monkey is an example of this approach.",
+          "created_at": "2026-12-12T11:13:00.000Z"
+        },
+        {
+          "front": "When is preventing the fault from occurring in the first place better than tolerating faults?",
+          "back": "When it's too costly to let a fault occur, it's better to prevent it from happening. For example, a security breach from an attacker on your data system evaporates customer trust as soon as it occurs, and is hard to win back. Putting resources to ensure that this cannot happen is therefore much better than allowing it to happen and handling it in post.",
+          "created_at": "2026-12-12T11:16:00.000Z"
+        },
+        {
+          "front": "The \"Western Digital Ultrastar DC HC570 22 TB\" has a manufacturer annual failure rate of 0.35%. In a fleet of 10,000 hard drives, how long should we expect it to take for one hard drive to fail?",
+          "back": "Assuming that the annual failure rate is the probability that the disk can fail with the year, but uniformly distributed across the days, then the expected value of hard drives that fail within the year is E(hard drives fail) = N * p(X) = 10,000 * 0.35 = 35.\nIf uniformly distributed across the year, this means we should expect a hard drive to fail once every 365 / 35 = 10.4 days.",
+          "created_at": "2026-12-12T11:35:00.000Z"
+        },
+        {
+          "front": "If hard disks are reported as having a mean time to failure of about 10 to 50 years, then on a storage cluster of 10,000 disks, what's the expected rate of disk failure?",
+          "back": "Once a day. Model 30 years for MTTF, so the rate of failure in failures / year would be 1/30. For 10,000 drives, each one is independent so we have 1/30 * 10000 = 333 drives. So around 1 drive per day or so.",
+          "created_at": "2026-12-12T11:40:00.000Z"
+        }
+      ]
+    }
+  }
 }
