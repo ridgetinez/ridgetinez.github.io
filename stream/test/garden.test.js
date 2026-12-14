@@ -111,7 +111,10 @@ test('off-thread host forwards passive input and restores the direct renderer on
     listeners.get('scroll').fn();assert.deepEqual(messages.at(-1),{type:'scroll',event:{offset:640}});
     listeners.get('pointermove').fn({clientX:80,clientY:90,pointerType:'mouse'});
     assert.deepEqual(messages.at(-1).event,{clientX:80,clientY:90,pointerType:'mouse'});
-    worker.onmessage({data:{type:'ready'}});assert.equal(scene.dataset.thread,'worker');
+    assert.equal(scene.dataset.painted,undefined);
+    worker.onmessage({data:{type:'ready'}});
+    assert.equal(scene.dataset.thread,'worker');
+    assert.equal(scene.dataset.painted,'');
     worker.onerror();worker.onerror();assert.equal(fallbacks,1);
     assert.ok(terminated&&removed&&disconnected);assert.equal(listeners.get('scroll').options.signal.aborted,true);
   }finally{

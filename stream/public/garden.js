@@ -1,4 +1,4 @@
-import {mountGardenOffThread} from './garden-host.js';
+import {mountGardenOffThread} from './garden-host.js?v=2';
 import {createGardenPair} from './garden-gl.js';
 // Top-down foliage, sampled into coloured cells. Each leaf is a small spring:
 // wind moves it gently; a passing pointer displaces it, then it settles back.
@@ -237,7 +237,7 @@ export function mountGarden(runtime=globalThis) {
   const requestAnimationFrame=callback=>runtime.requestAnimationFrame(callback);
   const cancelAnimationFrame=id=>runtime.cancelAnimationFrame(id);
   const performance=runtime.performance;
-  const useFallback=()=>runtime.onFallback?runtime.onFallback():import('./garden-2d.js');
+  const useFallback=()=>runtime.onFallback?runtime.onFallback():import('./garden-2d.js?v=2');
   const profileMetrics=document.documentElement.hasAttribute('data-garden-metrics');
   const canvas = document.createElement('canvas'),rightCanvas=document.createElement('canvas');
   let painter;
@@ -247,7 +247,7 @@ export function mountGarden(runtime=globalThis) {
   const workers=[];
   try {for(let index=0;index<Math.min(4,Math.max(1,(navigator.hardwareConcurrency||4)-1));index++)workers.push({worker:new Worker(new URL('./garden-worker.js',import.meta.url),{type:'module'}),key:null});}
   catch {workers?.forEach(slot=>slot.worker.terminate());painter.dispose();useFallback();return;}
-  let pending=[],disposed=false;
+  let pending=[],disposed=false,painted=false;
   const inFlight=new Set();
   const textureSize=item=>[64,96,128,192].find(size=>size>=384/(156/item.radius*8.5*.7))||192;
   const textureKey=item=>`${item.id}:${textureSize(item)}`;
@@ -418,6 +418,13 @@ export function mountGarden(runtime=globalThis) {
       }
     }
     const cells=painter.flush();
+    // Don't reveal bare stems or individual leaves while the texture
+    // workers are still preparing the visible plants in either margin.
+    if(!painted && visiblePlants>0 && readyPlants===visiblePlants){
+      painted=true;
+      if(runtime.onPainted)runtime.onPainted();
+      else scene.dataset.painted='';
+    }
     if(profileMetrics){scene.dataset.cells=String(cells);scene.dataset.plants=String(visiblePlants);scene.dataset.ready=String(readyPlants);}
   }
 

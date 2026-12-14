@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { sitePath, postPath, tagPath } from './urls.js';
 import { dayKey } from './calendar.js';
-import { renderDayHeading, renderDayCards } from './day-heading.js';
+import { renderDayHeading } from './day-heading.js';
 
 // Content versions let a normal refresh pick up a new design while assets
 // retain their cache lifetime. Recomputed when the application starts.
-const assets = Object.fromEntries(['styles.css', 'app.js', 'reader.js', 'garden.js', 'mascot.js', 'favicon.svg'].map(name => [name,
+const assets = Object.fromEntries(['styles.css', 'app.js', 'reader.js', 'garden.js', 'garden-opening.css', 'mascot.js', 'favicon.svg'].map(name => [name,
   `/assets/${name}?v=${createHash('sha256').update(readFileSync(new URL(`../public/${name}`, import.meta.url))).digest('hex').slice(0, 12)}`
 ]));
 
@@ -64,7 +64,7 @@ function composer() {
   </form>`;
 }
 
-export function renderPage({ posts, tags, store, config, editor = false, csrf = '', tag = '', archived = false, single = false, hasMore = false, olderHref = '', currentPath = '' }) {
+export function renderPage({ posts, previousDay = '', tags, store, config, editor = false, csrf = '', tag = '', archived = false, single = false, hasMore = false, olderHref = '', currentPath = '' }) {
   const palette = tagPalette(tags);
   let day = '';
   const dayFormat = new Intl.DateTimeFormat('en-AU', { day:'numeric', month:'long', year:'numeric', timeZone:config.timezone });
@@ -74,14 +74,11 @@ export function renderPage({ posts, tags, store, config, editor = false, csrf = 
     if (key !== day) {
       const weather = config.dayWeather?.get(key);
       const anki = config.ankiDays?.get(key);
-      heading = `${day ? '</section>' : ''}<section class="day-group" id="day-${e(key)}">${renderDayHeading(key, dayFormat.format(new Date(post.created_at)), weather, config.dayMoods?.get(key), anki)}`;
-      if (single) heading += renderDayCards(anki?.cards, { permalink:true });
+      heading = `${day ? '</section>' : ''}<section class="day-group" id="day-${e(key)}">${renderDayHeading(key, dayFormat.format(new Date(post.created_at)), weather, config.dayMoods?.get(key), anki, !tag && key !== previousDay, config.dayFlowers?.get(key))}`;
       day = key;
     }
-    if (post.ankiDate) return heading + renderDayCards(post.cards);
-    const slot = !tag && !single && config.ankiSlots?.get(post.id);
-    const entry = renderPost(post, { editor, store, timezone:config.timezone, permalink:single, config, palette });
-    return heading + renderDayCards(slot?.before) + entry + renderDayCards(slot?.after);
+    if (post.ankiDate) return heading;
+    return heading + renderPost(post, { editor, store, timezone:config.timezone, permalink:single, config, palette });
   }).join('') + (day ? '</section>' : '');
   const title = single && posts[0] ? `${excerpt(posts[0].body, 70)} · ridge` : 'ridge';
   const canonical = config.static ? new URL(sitePath(currentPath || '/', config), new URL(config.publicOrigin).origin).href : `${config.publicOrigin}${single ? '/p/' + posts[0].id : tag ? '/?tag=' + encodeURIComponent(tag) : '/'}`;
@@ -91,7 +88,8 @@ export function renderPage({ posts, tags, store, config, editor = false, csrf = 
 ${editor ? '<meta name="robots" content="noindex,nofollow"><meta name="csrf-token" content="' + e(csrf) + '">' : `<link rel="canonical" href="${e(canonical)}">`}
 <link rel="icon" href="${e(sitePath(assets['favicon.svg'], config))}" type="image/svg+xml"><link rel="stylesheet" href="${sitePath(assets['styles.css'], config)}"><link rel="stylesheet" href="${sitePath('/assets/katex/katex.min.css', config)}">
 <link rel="alternate" type="application/rss+xml" title="ridge" href="${e(config.publicOrigin)}/feed.xml"><script type="module" src="${sitePath(assets[config.static ? 'reader.js' : 'app.js'], config)}"></script><script type="module" src="${sitePath(assets['garden.js'], config)}"></script>
-</head><body>${mascotScript(config)}<div class="page">
+<link rel="stylesheet" media="screen and (min-width:760px)" href="${sitePath(assets['garden-opening.css'],config)}">
+</head><body><div class="garden-opening" aria-hidden="true"></div>${mascotScript(config)}<div class="page">
 <header class="masthead"><a href="${sitePath('/', config)}" class="signature">${mascotMarkup}ridge</a>${editor ? `<div class="owner-nav">${config.demo ? '<span class="demo-label">Demo</span>' : ''}<a href="${e(config.publicOrigin)}" target="_blank" rel="noopener">Public view ↗</a></div>` : ''}</header>
 ${!single ? `<nav class="filters" aria-label="Filter posts"><a class="filter filter-all" href="${sitePath('/', config)}" ${!tag && !archived ? 'aria-current="page"' : ''}>All</a>${tags.map(value => `<a class="filter" ${tagStyle(value, palette)} href="${e(tagPath(value, config))}" ${tag === value ? 'aria-current="page"' : ''}>${e(tagLabel(value))}</a>`).join('')}${editor ? `<a class="archive-filter" href="/?archived=1" ${archived ? 'aria-current="page"' : ''}>Archived</a>` : ''}</nav>` : ''}
 ${editor && !archived ? composer() : ''}

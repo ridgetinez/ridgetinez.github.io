@@ -1,4 +1,4 @@
-import {mountGarden} from './garden.js';
+import {mountGarden} from './garden.js?v=2';
 let state,profile=false,started=false,stats={},resizeCallback;
 const events=new Map(),queries=[];
 const frame=self.requestAnimationFrame?.bind(self),cancel=self.cancelAnimationFrame?.bind(self);
@@ -18,9 +18,10 @@ function start(canvases){
     ResizeObserver:class{constructor(callback){resizeCallback=callback;}observe(){}disconnect(){resizeCallback=null;}},
     requestAnimationFrame(callback){return frame(()=>{const start=performance.now();callback(start);if(profile)self.postMessage({type:'frame',duration:performance.now()-start,stats:{...stats}});});},
     cancelAnimationFrame:cancel,
+    onPainted:()=>self.postMessage({type:'ready'}),
     onFallback:()=>self.postMessage({type:'fallback'})
   };
-  mountGarden(runtime);self.postMessage({type:'ready'});
+  mountGarden(runtime);
 }
 self.onmessage=({data})=>{
   if(data.type==='init'){state=data.state;profile=data.profile;started=true;try{start(data.canvases);}catch{self.postMessage({type:'fallback'});}return;}

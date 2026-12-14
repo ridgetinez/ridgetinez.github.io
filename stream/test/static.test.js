@@ -117,11 +117,15 @@ test('day headings share observed daytime weather and an explicitly published mo
   });
   const flower = html => html.match(/<svg class="day-flower"[^>]*>[\s\S]*?<\/svg>/)?.[0];
   const flowers = [];
+  const opening = await readFile(path.join(f.outputDir,'assets/garden-opening.css'),'utf8');
+  assert.match(opening, /data:image\/webp;base64,/);
   for (const relative of ['index.html','tag/coffee/index.html','p/morning/index.html']) {
     const html = await readFile(path.join(f.outputDir,relative),'utf8');
+    assert.match(html, /<link rel="stylesheet" media="screen and \(min-width:760px\)" href="[^"]*garden-opening\.css\?v=/);
+    assert.match(html, /<body><div class="garden-opening" aria-hidden="true"><\/div>/);
     assert.equal(html.match(/<time datetime="2026-10-24">24 October 2026<\/time>/g)?.length, 1);
     const heading = html.match(/<header class="day-header">[\s\S]*?<\/header>/)?.[0];
-    assert.ok(flower(heading));
+    assert.match(flower(heading), /<image .*href="data:image\/webp;base64,/);
     flowers.push(flower(heading));
     assert.match(heading, /Sydney Airport<\/a>.*Cloudy → sunny.*15–23°C/);
     assert.match(heading, /Gusts <\/span>61 km\/h/);
@@ -169,16 +173,16 @@ test('Anki cards and stats stay with the selected Sydney day across exports and 
   await buildSite({...f,siteURL:'https://ridge.example/',loadWeather});
   const root = await readFile(path.join(f.outputDir,'index.html'),'utf8');
   assert.equal(root.match(/class="day-anki"/g).length,1);
-  assert.match(root,/<svg class="day-flower".*Cloudy → sunny.*15–23°C<\/span><\/span><span class="day-anki-stats">.*5 due.*9 reviewed.*<span class="day-mood">.*Focused<\/span><\/div><\/header><details class="day-anki"><summary><span class="anki-label">1 Anki card<\/span><\/summary><details class="day-anki-card">/);
+  assert.match(root,/<svg class="day-flower".*<details class="day-anki"><summary class="day-context">.*Cloudy → sunny.*15–23°C.*class="day-anki-stats".*5 due.*9 reviewed.*class="anki-label".*1 card.*class="day-mood">.*Focused<\/span><\/summary><div class="anki-questions"><details class="day-anki-card">/);
   assert.match(root,/0 due.*2 reviewed.*<\/header><article/);
   assert.match(root,/<summary>.*class="katex".*<\/summary>/);
   assert.match(root,/&lt;script&gt;Proof here\.&lt;\/script&gt;/);
   assert.doesNotMatch(root,/<script>Proof here/);
   const permalink = await readFile(path.join(f.outputDir,'p/morning/index.html'),'utf8');
-  assert.match(permalink,/5 due.*9 reviewed.*<\/header><details class="day-anki"><summary><span class="anki-label">1 Anki card<\/span> from this day<\/summary>/);
+  assert.match(permalink,/<details class="day-anki"><summary class="day-context">.*5 due.*9 reviewed.*class="anki-label".*1 card.*<\/summary>.*class="day-anki-card".*<\/header>/);
 });
 
-test('Anki groups follow the post timeline, even at page boundaries', async t => {
+test('one collapsed badge in the first day heading holds all its cards across page boundaries', async t => {
   const f = await fixture(t);
   const date = '2026-10-24';
   for (let i = 0; i <= 30; i++) {
@@ -200,14 +204,15 @@ test('Anki groups follow the post timeline, even at page boundaries', async t =>
   await buildSite(f);
   const page = file => readFile(path.join(f.outputDir,file),'utf8');
   const first = await page('index.html'), second = await page('page/2/index.html');
-  assert.match(first,/<details class="day-anki"><summary><span class="entry-time"><time [^>]+>09:00<\/time><\/span><span class="anki-label">4 Anki cards<\/span><\/summary><details class="day-anki-card">.*Quiz A.*Quiz B.*Quiz C.*Quiz D.*id="entry-p30"/s);
+  assert.equal(first.match(/class="anki-label"/g).length,1);
+  assert.match(first,/<details class="day-anki"><summary class="day-context">.*class="anki-label".*6 cards.*<\/summary><div class="anki-questions">.*00:00<\/time>–.*09:00<\/time>.*Quiz A.*Quiz B.*Quiz C.*Quiz D.*At the break.*Before breakfast.*<\/header>.*id="entry-p30"/s);
   assert.doesNotMatch(first,/more cards?|<details[^>]*\bopen\b/);
-  assert.doesNotMatch(first,/Before breakfast|At the break/);
-  assert.match(second,/At the break.*id="entry-p00".*00:00<\/time>.*Before breakfast/s);
+  assert.doesNotMatch(second,/Before breakfast|At the break|anki-label/);
+  assert.match(second,/id="entry-p00"/);
   assert.doesNotMatch(second,/Quiz A/);
   assert.doesNotMatch(await page('tag/coffee/index.html'),/Quiz A/);
   assert.doesNotMatch(await page('feed.xml'),/Quiz A/);
-  assert.match(await page('p/p00/index.html'),/<details class="day-anki"><summary><span class="anki-label">6 Anki cards<\/span> from this day/);
+  assert.match(await page('p/p00/index.html'),/<details class="day-anki"><summary class="day-context">.*class="anki-label".*6 cards/);
 });
 
 test('cards can stand alone without a vault entry, survive re-export and render safe lists and fractions', async t => {
@@ -228,7 +233,7 @@ test('cards can stand alone without a vault entry, survive re-export and render 
   assert.deepEqual(await snapshot(),{...original,ankiDays:{[date]:{reviewed:4,due:0,cards}}});
   await buildSite(f);
   const root = await readFile(path.join(f.outputDir,'index.html'),'utf8');
-  assert.match(root,/day-2026-10-25.*00:02<\/time>.*1 Anki card.*Rate of failure\?.*<ul><li>.*class="katex".*<li><code>&lt;img&gt;<\/code><\/li><\/ul>.*day-2026-10-24/s);
+  assert.match(root,/day-2026-10-25.*1 card.*00:02<\/time>.*Rate of failure\?.*<ul><li>.*class="katex".*<li><code>&lt;img&gt;<\/code><\/li><\/ul>.*day-2026-10-24/s);
   assert.deepEqual(await readdir(path.join(f.outputDir,'p')),['coffee']);
   assert.doesNotMatch(await readFile(path.join(f.outputDir,'feed.xml'),'utf8'),/Rate of failure/);
   assert.doesNotMatch(await readFile(path.join(f.outputDir,'tag/coffee/index.html'),'utf8'),/Rate of failure/);

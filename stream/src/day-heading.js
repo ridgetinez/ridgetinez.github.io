@@ -42,17 +42,22 @@ function renderWeather(weather) {
   return `<span class="day-weather"><a class="day-place" href="https://mesonet.agron.iastate.edu/sites/site.php?network=AU__ASOS&amp;station=YSSY" title="Sydney Airport observations via Iowa Environmental Mesonet">Sydney Airport</a>${condition}${temperatures}${wind}</span>`;
 }
 
-function renderAnkiStats(anki) {
+function renderAnkiStats(anki, showCards) {
   if (!anki) return '';
   const due = anki.due === undefined ? '' :
     `<span class="day-stat" title="Cards due when this day was exported, including overdue cards">${anki.due} due</span>`;
-  return `<span class="day-anki-stats"><span class="day-anki-name">Anki</span>${due}<span class="day-stat" title="Card answers recorded on this Sydney date">${anki.reviewed} reviewed</span></span>`;
+  const count = showCards && anki.cards.length;
+  const badge = count ? `<span class="anki-label"><span class="anki-stack" aria-hidden="true"></span>${count} ${count === 1 ? 'card' : 'cards'}</span>` : '';
+  return `<span class="day-anki-stats"><span class="day-anki-name">Anki</span>${due}<span class="day-stat" title="Card answers recorded on this Sydney date">${anki.reviewed} reviewed</span>${badge}</span>`;
 }
 
-export function renderDayHeading(day, date, weather, mood, anki) {
-  const details = renderWeather(weather) + renderAnkiStats(anki) +
+export function renderDayHeading(day, date, weather, mood, anki, showCards = true, flower = renderDayFlower(day)) {
+  const details = renderWeather(weather) + renderAnkiStats(anki, showCards) +
     (mood ? `<span class="day-mood"><span class="day-visually-hidden">Mood: </span>${e(mood)}</span>` : '');
-  return `<header class="day-header"><h2 class="day-heading">${renderDayFlower(day)}<time datetime="${e(day)}">${e(date)}</time></h2>${details ? `<div class="day-context">${details}</div>` : ''}</header>`;
+  const context = showCards && anki?.cards.length
+    ? `<details class="day-anki"><summary class="day-context">${details}</summary>${renderDayCards(anki.cards)}</details>`
+    : details ? `<div class="day-context">${details}</div>` : '';
+  return `<header class="day-header"><h2 class="day-heading">${flower}<time datetime="${e(day)}">${e(date)}</time></h2>${context}</header>`;
 }
 
 // Typeset short typed calculations without altering the source or interpreting
@@ -108,12 +113,9 @@ function renderCard({ front, back }) {
     `<div class="day-anki-card day-anki-front"><span class="day-anki-face">${renderCardFace(front)}</span></div>`;
 }
 
-export function renderDayCards(cards, { permalink = false } = {}) {
-  if (!cards?.length) return '';
-  const label = `${cards.length} Anki ${cards.length === 1 ? 'card' : 'cards'}`;
+function renderDayCards(cards) {
   const newest = cards[0].created_at, oldest = cards.at(-1).created_at;
   const clock = at => `<time datetime="${e(at)}">${cardClock.format(new Date(at))}</time>`;
-  const range = !permalink && newest && oldest ? (oldest === newest ? clock(newest) : `${clock(oldest)}–${clock(newest)}`) : '';
-  const time = range ? `<span class="entry-time">${range}</span>` : '';
-  return `<details class="day-anki"><summary>${time}<span class="anki-label">${label}</span>${permalink ? ' from this day' : ''}</summary>${cards.map(renderCard).join('')}</details>`;
+  const range = newest && oldest ? (oldest === newest ? clock(newest) : `${clock(oldest)}–${clock(newest)}`) : '';
+  return `<div class="anki-questions">${range ? `<div class="anki-time">${range}</div>` : ''}${cards.map(renderCard).join('')}</div>`;
 }

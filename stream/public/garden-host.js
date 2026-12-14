@@ -15,12 +15,12 @@ export function mountGardenOffThread(fallback) {
   function fail(){if(stopped)return;stopped=true;abort.abort();observer?.disconnect();worker?.terminate();scene.remove();fallback();}
   let observer;
   try {
-    worker=new Worker(new URL('./garden-render-worker.js',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./garden-render-worker.js?v=2',import.meta.url),{type:'module'});
     worker.onerror=fail;
     worker.onmessage=({data})=>{
       if(stopped)return;
       if(data.type==='fallback'){fail();return;}
-      if(data.type==='ready'){scene.dataset.renderer='webgl2';scene.dataset.thread='worker';}
+      if(data.type==='ready'){scene.dataset.renderer='webgl2';scene.dataset.thread='worker';scene.dataset.painted='';}
       if(profile&&data.type==='frame'){
         for(const [key,value] of Object.entries(data.stats))if(scene.dataset[key]!==String(value))scene.dataset[key]=String(value);
         window.dispatchEvent(new CustomEvent('garden:frame',{detail:{duration:data.duration}}));

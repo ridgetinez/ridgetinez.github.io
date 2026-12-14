@@ -45,6 +45,19 @@ The original vector paths and world-space shadow extents are rasterised with 192
 
 Two fixed, transparent canvases occupy only the side gutters, reserving the centre 480px plus 26px on each side even during a pointer flick. `garden-host.js` transfers them to `garden-render-worker.js`, where the same simulation and renderer run without occupying the DOM thread. The host forwards passive pointer/scroll messages and handles sizing and visibility. Browsers without worker animation support use the same core directly; GPU failure uses the original Canvas2D fallback. The garden cannot intercept clicks or enter the accessibility tree, is omitted below 760px and in print, and remains independent of the feed and its content.
 
+## First paint
+
+On screens at least 760px wide, `garden-opening.css` supplies a still frame
+before the garden module starts. Each WebP packs both margins side by side,
+one pixel per cell. CSS adds the glyphs and clips the result outside the
+reading column. The still scrolls with the opening page. It fades away when
+the renderer marks the first complete frame with `data-painted`.
+
+If the planting changes, sample the reduced-motion Canvas 2D view at widths
+799, 884, 969, 1054, 1139, 1224 and 1394px, at 2192px high and 1× scale.
+The grid starts 32 rows above the 78% origin and runs for 82 rows of
+8.5 × 9.5px cells, measured inwards from each edge.
+
 ## Trying the long-scroll study
 
 Run `npm run demo`, then open <http://127.0.0.1:4174/garden-study.html>. It begins with the real sample feed, then extends one empty spacer as the bottom approaches. It never fabricates or repeats entries. The DOM stays constant as the study grows. Ordinary browser limits still apply to the total scrollable height.

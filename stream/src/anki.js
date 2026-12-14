@@ -45,7 +45,6 @@ export function ankiDays(value = {}) {
 }
 
 const cardTime = card => card.created_at ? Date.parse(card.created_at) : Infinity;
-export const newestFirst = cards => cards.toSorted((a,b) => cardTime(b) - cardTime(a));
 
 // A deck move need not change the faces. Reimports can change both card
 // ID and time. Match the visible pair, keeping case, direction and maths.
@@ -81,7 +80,7 @@ export function streamAnkiDays(value) {
   const seen = new Set();
   for (const date of [...days.keys()].sort()) {
     const day = days.get(date);
-    day.cards = uniqueCards(day.cards,seen);
+    day.cards = uniqueCards(day.cards,seen).sort((a,b) => cardTime(b) - cardTime(a));
   }
   return days;
 }
@@ -109,28 +108,6 @@ export async function exportAnkiOnly(output, date, readDay = loadAnkiDay) {
     } finally { await rm(pending,{force:true}); }
   }
   return count;
-}
-
-// Assign cards before pagination so a day spanning pages shows each card
-// once. Posts are newest first. Ties stay in Anki's creation order.
-export function placeAnkiCards(posts, days, timezone) {
-  const slots = new Map();
-  if (!days.size) return slots;
-  for (const [date, entries] of Map.groupBy(posts, post => dayKey(post.created_at, timezone))) {
-    const cards = days.get(date)?.cards;
-    if (!cards?.length) continue;
-    const ordered = newestFirst(cards);
-    let index = 0;
-    for (const post of entries) {
-      const start = index;
-      const postTime = Date.parse(post.created_at);
-      while (index < ordered.length && cardTime(ordered[index]) > postTime) index++;
-      const before = ordered.slice(start,index);
-      const after = post === entries.at(-1) ? ordered.slice(index) : [];
-      if (before.length || after.length) slots.set(post.id, { before, after });
-    }
-  }
-  return slots;
 }
 
 export async function loadAnkiDay(date, timezone = 'Australia/Sydney') {

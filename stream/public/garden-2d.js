@@ -396,6 +396,7 @@ function mountGarden() {
       items.forEach(item => { item.dx = item.dy = item.vx = item.vy = item.rotation = item.spin = 0; });
     }
     draw();
+    if(scene.dataset.painted===undefined)scene.dataset.painted='';
     if (!motion.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   window.addEventListener('scroll',() => {
