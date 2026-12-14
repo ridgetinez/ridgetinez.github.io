@@ -46,6 +46,16 @@ Keep `id` unchanged, even if you rename or move the note: it is the public addre
 
 The public build can show daytime weather from Sydney Airport station reports, with the sampled temperature range and peak gusts of at least 60 km/h. The station label links to the Iowa Environmental Mesonet archive. To add a public mood, set the optional text property `day_mood` on a prepared Stream note, for example `day_mood: "Slow and cosy"`. Use a single line up to 60 characters. If more than one published note supplies a mood for the same day, the latest one with a mood supplies the heading.
 
+The ridge-publish workflow passes `--anki-date YYYY-MM-DD` to `npm run export` to include that Sydney day's Anki stats and new cards. **Reviewed** counts answers recorded that calendar day, including repeats. **Due** counts cards waiting to be studied at export time, including overdue cards. A later export of a past date retains any saved due count. The card section uses front and back text and typesets TeX. Anki media is represented by text labels. Anki card creation times determine the date. To restrict which cards appear, set `RIDGE_ANKI_SEARCH` to an Anki search such as `deck:AoPS`. Review totals still come from the whole collection.
+
+Cards appear between posts in reverse chronological order on the main Stream. Consecutive cards share a time or time range. Tap a question to reveal the answer, or expand a longer group to see the rest. Answers are **public** even when collapsed. Individual post pages keep the day's cards folded. Cards have no post tags or RSS items. Older cards without times stay together under the date.
+
+To publish just the cards or refresh a past date, run `npm run export -- --anki-only --anki-date YYYY-MM-DD` on the latest public snapshot. This leaves the vault, posts and media alone. Days with new cards can stand on their own in the Stream. A day with only reviews does not create a new heading. Later vault exports retain previously published cards.
+
+On this Mac the reader uses Anki Desktop's bundled Python and the local User 1 collection. Set `RIDGE_ANKI_COLLECTION` for a different collection, `RIDGE_ANKI_APP` for a different app location, or `RIDGE_ANKI_PYTHON` for an interpreter with the Anki Python package installed. Sync Anki Desktop before publishing if you studied or made cards on another device. Only the dated stats, card faces and creation minute enter the snapshot. GitHub Pages builds from the snapshot and has no dependency on Anki.
+
+Moving a card between decks leaves it in the same place in the Stream. If a copy has a new ID or time, matching question and answer text still counts once. Publishing again replaces the requested date and keeps cards already published on another date there. Matching ignores spacing and Unicode composition while respecting case, the order of the two faces and different answers. Review counts are independent.
+
 ## A stream entry is a note
 
 Use one note for a run, a coffee, an unfinished proof or a recipe iteration. This keeps each thing independently taggable and linkable. Filenames and frontmatter don't become headings on the site; only the body does. Add a heading when you actually want one.

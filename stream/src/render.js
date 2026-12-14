@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { sitePath, postPath, tagPath } from './urls.js';
 import { dayKey } from './calendar.js';
-import { renderDayHeading } from './day-heading.js';
+import { renderDayHeading, renderDayCards } from './day-heading.js';
 
 // Content versions let a normal refresh pick up a new design while assets
 // retain their cache lifetime. Recomputed when the application starts.
@@ -69,14 +69,19 @@ export function renderPage({ posts, tags, store, config, editor = false, csrf = 
   let day = '';
   const dayFormat = new Intl.DateTimeFormat('en-AU', { day:'numeric', month:'long', year:'numeric', timeZone:config.timezone });
   const content = posts.map(post => {
-    const key = dayKey(post.created_at, config.timezone);
+    const key = post.ankiDate ?? dayKey(post.created_at, config.timezone);
     let heading = '';
     if (key !== day) {
       const weather = config.dayWeather?.get(key);
-      heading = `${day ? '</section>' : ''}<section class="day-group">${renderDayHeading(key, dayFormat.format(new Date(post.created_at)), weather, config.dayMoods?.get(key))}`;
+      const anki = config.ankiDays?.get(key);
+      heading = `${day ? '</section>' : ''}<section class="day-group" id="day-${e(key)}">${renderDayHeading(key, dayFormat.format(new Date(post.created_at)), weather, config.dayMoods?.get(key), anki)}`;
+      if (single) heading += renderDayCards(anki?.cards, { collapsed:true });
       day = key;
     }
-    return heading + renderPost(post, { editor, store, timezone:config.timezone, permalink:single, config, palette });
+    if (post.ankiDate) return heading + renderDayCards(post.cards);
+    const slot = !tag && !single && config.ankiSlots?.get(post.id);
+    const entry = renderPost(post, { editor, store, timezone:config.timezone, permalink:single, config, palette });
+    return heading + renderDayCards(slot?.before) + entry + renderDayCards(slot?.after);
   }).join('') + (day ? '</section>' : '');
   const title = single && posts[0] ? `${excerpt(posts[0].body, 70)} · ridge` : 'ridge';
   const canonical = config.static ? new URL(sitePath(currentPath || '/', config), new URL(config.publicOrigin).origin).href : `${config.publicOrigin}${single ? '/p/' + posts[0].id : tag ? '/?tag=' + encodeURIComponent(tag) : '/'}`;

@@ -5,6 +5,7 @@ import os from 'node:os';
 import { mkdtemp, mkdir, readFile, writeFile, rm, readdir, copyFile, symlink } from 'node:fs/promises';
 import sharp from 'sharp';
 import { exportVault } from '../src/vault.js';
+import { exportAnkiOnly } from '../src/anki.js';
 import { buildSite } from '../src/static.js';
 import { loadSydneyWeather } from '../src/weather.js';
 import { previewSite } from '../scripts/preview.js';
@@ -136,6 +137,129 @@ test('day headings share observed daytime weather and an explicitly published mo
   assert.ok(flower(older));
   assert.notEqual(flower(older), flowers[0]);
   assert.doesNotMatch(older, /class="day-(?:weather|mood)"/);
+});
+
+test('Anki cards and stats stay with the selected Sydney day across exports and builds', async t => {
+  const f = await fixture(t);
+  const older = '2026-10-23';
+  const date = '2026-10-24';
+  await f.note('morning', 'First post.', 'day_mood: Focused\n');
+  await f.note('afternoon', 'Second post.');
+  await writeFile(path.join(f.vault,'older.md'), `---\nid: older\ndate: ${older}T20:00:00+11:00\npublish: true\n---\nAn older post.`);
+  const snapshot = () => readFile(path.join(f.contentDir,'posts.json'),'utf8').then(JSON.parse);
+  const withAnki = (ankiDate, record) => exportVault(f.vault,f.contentDir,{
+    ankiDate, readAnkiDay: async requested => { assert.equal(requested,ankiDate); return record; },
+  });
+
+  await withAnki(older,{ due:0, reviewed:2, cards:[] });
+  const card = { front:String.raw`Find \(x\).`, back:'<script>Proof here.</script>' };
+  await withAnki(date,{ due:5, reviewed:8, cards:[card] });
+  await withAnki(date,{ reviewed:9, cards:[card] });
+  const saved = await snapshot();
+  assert.deepEqual(saved.ankiDays,{
+    [date]:{ due:5, reviewed:9, cards:[card] },
+    [older]:{ due:0, reviewed:2, cards:[] },
+  });
+  await assert.rejects(withAnki('2026-10-25',{ reviewed:0, cards:[] }),/selected Stream entry/);
+  await assert.rejects(withAnki(date,{ reviewed:-1, cards:[] }),/Invalid Anki snapshot/);
+  await exportVault(f.vault,f.contentDir);
+  assert.deepEqual(await snapshot(),saved);
+
+  const loadWeather = async () => new Map([[date,{ morning:'cloudy', afternoon:'sunny', low:15, high:23 }]]);
+  await buildSite({...f,siteURL:'https://ridge.example/',loadWeather});
+  const root = await readFile(path.join(f.outputDir,'index.html'),'utf8');
+  assert.equal(root.match(/class="day-anki"/g).length,1);
+  assert.match(root,/<svg class="day-flower".*Cloudy → sunny.*15–23°C<\/span><\/span><span class="day-anki-stats">.*5 due.*9 reviewed.*<span class="day-mood">.*Focused<\/span><\/div><\/header><section class="day-anki">/);
+  assert.match(root,/0 due.*2 reviewed.*<\/header><article/);
+  assert.match(root,/<summary>.*class="katex".*<\/summary>/);
+  assert.match(root,/&lt;script&gt;Proof here\.&lt;\/script&gt;/);
+  assert.doesNotMatch(root,/<script>Proof here/);
+  const permalink = await readFile(path.join(f.outputDir,'p/morning/index.html'),'utf8');
+  assert.match(permalink,/5 due.*9 reviewed.*<\/header><section class="day-anki">/);
+});
+
+test('Anki groups follow the post timeline, even at page boundaries', async t => {
+  const f = await fixture(t);
+  const date = '2026-10-24';
+  for (let i = 0; i <= 30; i++) {
+    const minute = String(i).padStart(2,'0');
+    await writeFile(path.join(f.vault,`p${minute}.md`),
+      `---\nid: p${minute}\ndate: ${date}T08:${minute}:00+11:00\ntags: [coffee]\npublish: true\n---\nPost ${minute}`);
+  }
+  const card = (front, time) => ({ front, back:'Answer', created_at:`2026-10-23T${time}:00.000Z` });
+  const cards = [card('Before breakfast','13:00'), card('At the break','21:01'),
+    ...['A','B','C','D'].map(letter => card('Quiz '+letter,'22:00'))];
+  const run = items => exportVault(f.vault, f.contentDir, {
+    ankiDate:date, readAnkiDay:async () => ({reviewed:0,cards:items}),
+  });
+  await run(cards.map(item => ({...item, deck:'PRIVATE', id:123})));
+  const snapshot = await readFile(path.join(f.contentDir,'posts.json'),'utf8');
+  assert.deepEqual(JSON.parse(snapshot).ankiDays[date].cards,cards);
+  await assert.rejects(run([card('Previous day','12:59')]),/Invalid Anki creation time/);
+  assert.equal(await readFile(path.join(f.contentDir,'posts.json'),'utf8'),snapshot);
+  await buildSite(f);
+  const page = file => readFile(path.join(f.outputDir,file),'utf8');
+  const first = await page('index.html'), second = await page('page/2/index.html');
+  assert.match(first,/09:00<\/time>.*4 Anki cards.*Quiz A.*Quiz B.*Quiz C.*1 more card.*Quiz D.*id="entry-p30"/s);
+  assert.doesNotMatch(first,/Before breakfast|At the break/);
+  assert.match(second,/At the break.*id="entry-p00".*00:00<\/time>.*Before breakfast/s);
+  assert.doesNotMatch(second,/Quiz A/);
+  assert.doesNotMatch(await page('tag/coffee/index.html'),/Quiz A/);
+  assert.doesNotMatch(await page('feed.xml'),/Quiz A/);
+  assert.match(await page('p/p00/index.html'),/<details class="anki-more"><summary>6 Anki cards from this day/);
+});
+
+test('cards can stand alone without a vault entry, survive re-export and render safe lists and fractions', async t => {
+  const f = await fixture(t);
+  await f.note('coffee','Morning coffee');
+  await exportVault(f.vault,f.contentDir);
+  const snapshot = () => readFile(path.join(f.contentDir,'posts.json'),'utf8').then(JSON.parse);
+  const original = await snapshot();
+  const date = '2026-10-25';
+  const save = record => exportAnkiOnly(f.contentDir,date,async () => record);
+  assert.equal(await save({reviewed:8,cards:[]}),0);
+  assert.deepEqual(await snapshot(), original);
+  const cards = [{front:'Rate of failure?',back:'- 1/MTTF\n- `<img>`',created_at:'2026-10-24T13:02:00.000Z'}];
+  assert.equal(await save({reviewed:3,due:0,cards}),1);
+  await save({reviewed:4,cards});
+  await assert.rejects(save({reviewed:1,cards:[{front:''}]}), /Invalid Anki/);
+  await exportVault(f.vault,f.contentDir);
+  assert.deepEqual(await snapshot(),{...original,ankiDays:{[date]:{reviewed:4,due:0,cards}}});
+  await buildSite(f);
+  const root = await readFile(path.join(f.outputDir,'index.html'),'utf8');
+  assert.match(root,/day-2026-10-25.*00:02<\/time>.*1 Anki card.*Rate of failure\?.*<ul><li>.*class="katex".*<li><code>&lt;img&gt;<\/code><\/li><\/ul>.*day-2026-10-24/s);
+  assert.deepEqual(await readdir(path.join(f.outputDir,'p')),['coffee']);
+  assert.doesNotMatch(await readFile(path.join(f.outputDir,'feed.xml'),'utf8'),/Rate of failure/);
+  assert.doesNotMatch(await readFile(path.join(f.outputDir,'tag/coffee/index.html'),'utf8'),/Rate of failure/);
+});
+
+test('Anki deck moves, reimports and repeated exports keep one copy of each face pair', async t => {
+  const f = await fixture(t);
+  await f.note('coffee','A cup.');
+  const date = '2026-10-24', older = '2026-10-23';
+  const original = {front:'Café noir',back:'Black coffee',created_at:'2026-10-23T00:00:00.000Z'};
+  const moved = {...original,front:'Cafe\u0301  noir',back:'Black\ncoffee',created_at:'2026-10-24T00:01:00.000Z'};
+  const different = {...moved,back:'Another answer'};
+  const reversed = {...moved,front:original.back,back:original.front};
+  await exportVault(f.vault,f.contentDir);
+  const save = () => exportAnkiOnly(f.contentDir,older,async () => ({reviewed:3,cards:[original,original]}));
+  assert.equal(await save(),1);
+  const refresh = () => exportVault(f.vault,f.contentDir,{ankiDate:date,readAnkiDay:async () => ({
+    reviewed:8,cards:[moved,different,{...different,created_at:'2026-10-24T01:00:00.000Z'},reversed],
+  })});
+  await refresh();
+  const file = path.join(f.contentDir,'posts.json');
+  const data = JSON.parse(await readFile(file,'utf8'));
+  assert.deepEqual(data.ankiDays[older],{reviewed:3,cards:[original]});
+  assert.deepEqual(data.ankiDays[date],{reviewed:8,cards:[different,reversed]});
+  await refresh();
+  assert.equal(await save(),1);
+  assert.deepEqual(JSON.parse(await readFile(file,'utf8')),data);
+  data.ankiDays[date].cards.push(moved);
+  await writeFile(file,JSON.stringify(data));
+  await buildSite(f);
+  const page = await readFile(path.join(f.outputDir,'index.html'),'utf8');
+  assert.equal(page.match(/class="day-anki-card"/g).length,3);
 });
 
 test('all tag names get distinct colours shared by filters, entries and permalinks', async t => {

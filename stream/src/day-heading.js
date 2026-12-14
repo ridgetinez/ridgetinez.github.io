@@ -1,3 +1,4 @@
+import katex from 'katex';
 import { escapeHTML as e } from './markdown.js';
 import { renderDayFlower } from './day-flower.js';
 
@@ -41,8 +42,82 @@ function renderWeather(weather) {
   return `<span class="day-weather"><a class="day-place" href="https://mesonet.agron.iastate.edu/sites/site.php?network=AU__ASOS&amp;station=YSSY" title="Sydney Airport observations via Iowa Environmental Mesonet">Sydney Airport</a>${condition}${temperatures}${wind}</span>`;
 }
 
-export function renderDayHeading(day, date, weather, mood) {
-  const details = renderWeather(weather) +
+function renderAnkiStats(anki) {
+  if (!anki) return '';
+  const due = anki.due === undefined ? '' :
+    `<span class="day-stat" title="Cards due when this day was exported, including overdue cards">${anki.due} due</span>`;
+  return `<span class="day-anki-stats"><span class="day-anki-name">Anki</span>${due}<span class="day-stat" title="Card answers recorded on this Sydney date">${anki.reviewed} reviewed</span></span>`;
+}
+
+export function renderDayHeading(day, date, weather, mood, anki) {
+  const details = renderWeather(weather) + renderAnkiStats(anki) +
     (mood ? `<span class="day-mood"><span class="day-visually-hidden">Mood: </span>${e(mood)}</span>` : '');
   return `<header class="day-header"><h2 class="day-heading">${renderDayFlower(day)}<time datetime="${e(day)}">${e(date)}</time></h2>${details ? `<div class="day-context">${details}</div>` : ''}</header>`;
+}
+
+// Typeset short typed calculations without altering the source or interpreting
+// HTML. Keep dates, URLs and longer chains of slashes as literal text.
+function cardProse(text) {
+  return e(text)
+    .replace(/(?<=[\dA-Z)]) \* (?=[\dA-Za-z])/g,' × ')
+    .replace(/(\d) (hours?|minutes?|days?|years?|disks?|drives?|failures?)\b/g,'$1&nbsp;$2')
+    .replace(/(?<![\w./])([0-9]{1,6}) *\/ *([0-9]{1,6}|[A-Z]{2,8})(?![\w/]|\.\d)/g,
+      (_,top,bottom) => katex.renderToString(`\\frac{${top}}{\\mathrm{${bottom}}}`, {trust:false}));
+}
+
+function renderCardFace(text) {
+  const math = /\\\(([\s\S]*?)\\\)|\\\[([\s\S]*?)\\\]|\$\$([\s\S]*?)\$\$|(?<!\\)\$(?![\s$])([^\n$]+?)(?<![\s\\])\$|`([^`\n]+)`/g;
+  let markup = '', start = 0;
+  for (const match of text.matchAll(math)) {
+    const [, inline, block, doubleDollar, singleDollar, code] = match;
+    markup += cardProse(text.slice(start, match.index));
+    start = match.index + match[0].length;
+    if (code) {
+      markup += `<code>${e(code)}</code>`;
+      continue;
+    }
+    try {
+      markup += katex.renderToString(inline ?? block ?? doubleDollar ?? singleDollar, {
+        displayMode:block !== undefined || doubleDollar !== undefined,
+        trust:false, throwOnError:true, maxExpand:1000, maxSize:20,
+      });
+    } catch { markup += e(match[0]); }
+    if (/^[,.;:!?)]/.test(text.slice(start))) markup += '&#8288;';
+  }
+  return markup + cardProse(text.slice(start));
+}
+
+function renderAnswer(text) {
+  const lines = text.split('\n');
+  const bullets = lines.every(line => /^[-•] /.test(line));
+  const numbered = lines.every((line,i) => line.startsWith(`${i+1}. `));
+  if (bullets || numbered) {
+    const tag = bullets ? 'ul' : 'ol';
+    const items = lines.map(line => `<li>${renderCardFace(line.slice(line.indexOf(' ') + 1))}</li>`);
+    return `<${tag}>${items.join('')}</${tag}>`;
+  }
+  if (/\\\[|\$\$/.test(text)) return renderCardFace(text);
+  return lines.map(line => `<p>${renderCardFace(line)}</p>`).join('');
+}
+
+const cardClock = new Intl.DateTimeFormat('en-AU', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Australia/Sydney' });
+
+function renderCard({ front, back }) {
+  return back ?
+    `<details class="day-anki-card"><summary><span class="day-anki-face">${renderCardFace(front)}</span></summary><div class="day-anki-face day-anki-answer">${renderAnswer(back)}</div></details>` :
+    `<div class="day-anki-card day-anki-front"><span class="day-anki-face">${renderCardFace(front)}</span></div>`;
+}
+
+export function renderDayCards(cards, { collapsed = false } = {}) {
+  if (!cards?.length) return '';
+  const label = `${cards.length} Anki ${cards.length === 1 ? 'card' : 'cards'}`;
+  if (collapsed) {
+    return `<section class="day-anki"><details class="anki-more"><summary>${label} from this day</summary>${cards.map(renderCard).join('')}</details></section>`;
+  }
+  const newest = cards[0].created_at, oldest = cards.at(-1).created_at;
+  const clock = at => `<time datetime="${e(at)}">${cardClock.format(new Date(at))}</time>`;
+  const range = newest && oldest ? (oldest === newest ? clock(newest) : `${clock(oldest)}–${clock(newest)}`) : '';
+  const extra = cards.length - 3;
+  const more = extra > 0 ? `<details class="anki-more"><summary>${extra} more ${extra === 1 ? 'card' : 'cards'}</summary>${cards.slice(3).map(renderCard).join('')}</details>` : '';
+  return `<section class="day-anki"><h3 class="entry-meta">${range ? `<span class="entry-time">${range}</span>` : ''}<span class="anki-label">${label}</span></h3>${cards.slice(0,3).map(renderCard).join('')}${more}</section>`;
 }

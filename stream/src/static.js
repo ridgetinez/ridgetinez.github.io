@@ -6,6 +6,7 @@ import { siteConfiguration, sitePath } from './urls.js';
 import { renderPage, renderRSS, mascotMarkup, mascotScript } from './render.js';
 import { escapeHTML as e } from './markdown.js';
 import { dayKey } from './calendar.js';
+import { streamAnkiDays, newestFirst, placeAnkiCards } from './anki.js';
 import { archiveFiles } from './archive.js';
 import { sanitizeDiagramSVG } from './diagrams.js';
 
@@ -19,6 +20,7 @@ export async function buildSite({ contentDir = path.join(projectRoot,'content'),
   const data = JSON.parse(await readFile(path.join(contentDir,'posts.json'),'utf8'));
   if (data.version !== 1 || !Array.isArray(data.posts)) throw new Error('Unsupported content snapshot.');
   const posts = data.posts;
+  config.ankiDays = streamAnkiDays(data.ankiDays);
   const ids = new Set();
   const filenames = new Set();
   const diagramFiles = new Map();
@@ -45,6 +47,7 @@ export async function buildSite({ contentDir = path.join(projectRoot,'content'),
   }
   for (const post of posts) if (post.links.some(id => !ids.has(id))) throw new Error(`Broken reference in ${post.id}. Re-export the vault.`);
   posts.sort((a,b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
+  config.ankiSlots = placeAnkiCards(posts, config.ankiDays, config.timezone);
   const days = new Set();
   config.dayMoods = new Map();
   for (const post of posts) {
@@ -52,6 +55,16 @@ export async function buildSite({ contentDir = path.join(projectRoot,'content'),
     days.add(day);
     if (typeof post.day_mood === 'string' && post.day_mood && !config.dayMoods.has(day)) config.dayMoods.set(day, post.day_mood);
   }
+  // Card-only dates participate in the main timeline and weather lookup.
+  // Keep them out of post tags, permalinks, backlinks, RSS and the sitemap.
+  const timeline = [...posts];
+  for (const [date, {cards}] of config.ankiDays) {
+    if (days.has(date) || !cards.length) continue;
+    days.add(date);
+    const ordered = newestFirst(cards);
+    timeline.push({ ankiDate:date, cards:ordered, created_at:ordered[0].created_at ?? date+'T00:00:00.000Z' });
+  }
+  timeline.sort((a,b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   if (loadWeather) config.dayWeather = await loadWeather([...days]);
   const tags = [...new Set(posts.flatMap(post => post.tags))].sort();
   const store = { backlinks:id => posts.filter(post => post.links.includes(id)) };
@@ -72,7 +85,7 @@ export async function buildSite({ contentDir = path.join(projectRoot,'content'),
         await write(filePath,renderPage({ posts:selected.slice((page-1)*30,page*30), tags, store, config, tag, currentPath, hasMore:page<count, olderHref:sitePath('/' + root + `page/${page+1}/`,config) }));
       }
     };
-    await list(posts);
+    await list(timeline);
     for (const tag of tags) await list(posts.filter(post => post.tags.includes(tag)),tag);
     for (const post of posts) await write(`p/${post.id}/index.html`,renderPage({posts:[post],tags,store,config,single:true,currentPath:`/p/${post.id}/`}));
     await write('feed.xml',renderRSS(posts.slice(0,100),config.publicOrigin,config));

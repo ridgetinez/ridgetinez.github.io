@@ -7,6 +7,8 @@ import { fileTypeFromBuffer } from 'file-type';
 import { markdownTokens } from './markdown.js';
 import { inside, replaceDirectory, resolveDestination } from './files.js';
 import { compileTikz } from './diagrams.js';
+import { ankiDays, isAnkiDate, loadAnkiDay, mergeAnkiDay } from './anki.js';
+import { dayKey } from './calendar.js';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']);
@@ -65,7 +67,7 @@ async function replaceAsync(source, pattern, convert) {
   return output + source.slice(cursor);
 }
 
-export async function exportVault(vault, output) {
+export async function exportVault(vault, output, { ankiDate, readAnkiDay = loadAnkiDay } = {}) {
   const root = await realpath(path.resolve(vault));
   output = await resolveDestination(output);
   if (output === root || inside(root,output) || inside(output,root)) throw new Error('Export outside the Obsidian vault, so generated files never become notes.');
@@ -87,6 +89,10 @@ export async function exportVault(vault, output) {
     entries.push({ filename, properties:p, id, date:new Date(date).toISOString(), tags, mood:mood.trim(), body:parsed.body });
   }
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) throw new Error('Two published notes have the same id. Give them distinct ids.');
+  const publishedDays = new Set(entries.map(entry => dayKey(entry.date)));
+  if (ankiDate !== undefined && (!isAnkiDate(ankiDate) || !publishedDays.has(ankiDate))) {
+    throw new Error('The Anki date must match the Sydney date of a selected Stream entry.');
+  }
   const byFile = new Map(entries.map(entry => [entry.filename, entry]));
   const byID = new Map(entries.map(entry => [entry.id, entry]));
   function resolve(target, from, markdown = false) {
@@ -189,7 +195,14 @@ export async function exportVault(vault, output) {
       posts.push({ id:entry.id, body, tags:entry.tags, links:[...links], created_at:entry.date, attachments, ...(diagrams.length ? {diagrams} : {}), ...(entry.mood ? {day_mood:entry.mood} : {}) });
     }
     posts.sort((a,b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
-    await writeFile(path.join(stage,'posts.json'),JSON.stringify({version:1,posts},null,2) + '\n');
+    let previous;
+    try { previous = JSON.parse(await readFile(path.join(output,'posts.json'),'utf8')); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+    const history = ankiDays(previous?.ankiDays);
+    if (ankiDate) mergeAnkiDay(history,ankiDate,await readAnkiDay(ankiDate));
+    const days = Object.fromEntries([...history].filter(([date,day]) => day.cards.length || publishedDays.has(date)).sort(([a], [b]) => b.localeCompare(a)));
+    const snapshot = { version:1, posts, ...(Object.keys(days).length ? { ankiDays:days } : {}) };
+    await writeFile(path.join(stage,'posts.json'),JSON.stringify(snapshot,null,2) + '\n');
     await writeFile(path.join(stage,'.ridge-content'),'Public export only. Regenerated from selected Obsidian notes.\n');
   });
   return posts;
