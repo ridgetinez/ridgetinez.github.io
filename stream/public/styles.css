@@ -55,6 +55,8 @@ footer{display:flex;gap:18px}
 .day-group:has(>.day-anki:last-child:not([open]))+.day-group{margin-top:32px}
 .day-anki summary{cursor:pointer}
 .day-anki>summary{display:flex;align-items:center;gap:8px;list-style:none;width:fit-content;font-size:12px;line-height:24px;color:var(--muted);padding:5px 5px 5px 0}
+.anki-label{display:inline-flex;align-items:center;gap:6px;font-size:11px;line-height:18px;padding:2px 7px;border-radius:5px;background:var(--nasturtium-wash);color:var(--nasturtium)}
+.anki-label::before{content:"";width:10px;height:7px;border:1px solid currentColor;border-radius:2px;box-shadow:-2px 2px 0 -1px var(--nasturtium-wash),-2px 2px currentColor;margin:-2px 0 0 2px}
 .day-anki>summary::-webkit-details-marker{display:none}
 .day-anki>summary::after{content:"";width:6px;height:6px;transform:rotate(-45deg);border-inline-end:1px solid;border-block-end:1px solid}
 .day-anki[open]>summary::after{transform:rotate(45deg) translate(-1px,-1px)}

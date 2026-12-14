@@ -115,5 +115,5 @@ export function renderDayCards(cards, { permalink = false } = {}) {
   const clock = at => `<time datetime="${e(at)}">${cardClock.format(new Date(at))}</time>`;
   const range = !permalink && newest && oldest ? (oldest === newest ? clock(newest) : `${clock(oldest)}–${clock(newest)}`) : '';
   const time = range ? `<span class="entry-time">${range}</span>` : '';
-  return `<details class="day-anki"><summary>${time}${label}${permalink ? ' from this day' : ''}</summary>${cards.map(renderCard).join('')}</details>`;
+  return `<details class="day-anki"><summary>${time}<span class="anki-label">${label}</span>${permalink ? ' from this day' : ''}</summary>${cards.map(renderCard).join('')}</details>`;
 }

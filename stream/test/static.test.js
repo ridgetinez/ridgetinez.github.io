@@ -169,13 +169,13 @@ test('Anki cards and stats stay with the selected Sydney day across exports and 
   await buildSite({...f,siteURL:'https://ridge.example/',loadWeather});
   const root = await readFile(path.join(f.outputDir,'index.html'),'utf8');
   assert.equal(root.match(/class="day-anki"/g).length,1);
-  assert.match(root,/<svg class="day-flower".*Cloudy → sunny.*15–23°C<\/span><\/span><span class="day-anki-stats">.*5 due.*9 reviewed.*<span class="day-mood">.*Focused<\/span><\/div><\/header><details class="day-anki"><summary>1 Anki card<\/summary><details class="day-anki-card">/);
+  assert.match(root,/<svg class="day-flower".*Cloudy → sunny.*15–23°C<\/span><\/span><span class="day-anki-stats">.*5 due.*9 reviewed.*<span class="day-mood">.*Focused<\/span><\/div><\/header><details class="day-anki"><summary><span class="anki-label">1 Anki card<\/span><\/summary><details class="day-anki-card">/);
   assert.match(root,/0 due.*2 reviewed.*<\/header><article/);
   assert.match(root,/<summary>.*class="katex".*<\/summary>/);
   assert.match(root,/&lt;script&gt;Proof here\.&lt;\/script&gt;/);
   assert.doesNotMatch(root,/<script>Proof here/);
   const permalink = await readFile(path.join(f.outputDir,'p/morning/index.html'),'utf8');
-  assert.match(permalink,/5 due.*9 reviewed.*<\/header><details class="day-anki"><summary>1 Anki card from this day<\/summary>/);
+  assert.match(permalink,/5 due.*9 reviewed.*<\/header><details class="day-anki"><summary><span class="anki-label">1 Anki card<\/span> from this day<\/summary>/);
 });
 
 test('Anki groups follow the post timeline, even at page boundaries', async t => {
@@ -200,14 +200,14 @@ test('Anki groups follow the post timeline, even at page boundaries', async t =>
   await buildSite(f);
   const page = file => readFile(path.join(f.outputDir,file),'utf8');
   const first = await page('index.html'), second = await page('page/2/index.html');
-  assert.match(first,/<details class="day-anki"><summary><span class="entry-time"><time [^>]+>09:00<\/time><\/span>4 Anki cards<\/summary><details class="day-anki-card">.*Quiz A.*Quiz B.*Quiz C.*Quiz D.*id="entry-p30"/s);
+  assert.match(first,/<details class="day-anki"><summary><span class="entry-time"><time [^>]+>09:00<\/time><\/span><span class="anki-label">4 Anki cards<\/span><\/summary><details class="day-anki-card">.*Quiz A.*Quiz B.*Quiz C.*Quiz D.*id="entry-p30"/s);
   assert.doesNotMatch(first,/more cards?|<details[^>]*\bopen\b/);
   assert.doesNotMatch(first,/Before breakfast|At the break/);
   assert.match(second,/At the break.*id="entry-p00".*00:00<\/time>.*Before breakfast/s);
   assert.doesNotMatch(second,/Quiz A/);
   assert.doesNotMatch(await page('tag/coffee/index.html'),/Quiz A/);
   assert.doesNotMatch(await page('feed.xml'),/Quiz A/);
-  assert.match(await page('p/p00/index.html'),/<details class="day-anki"><summary>6 Anki cards from this day/);
+  assert.match(await page('p/p00/index.html'),/<details class="day-anki"><summary><span class="anki-label">6 Anki cards<\/span> from this day/);
 });
 
 test('cards can stand alone without a vault entry, survive re-export and render safe lists and fractions', async t => {
