@@ -2,6 +2,16 @@
   "version": 1,
   "posts": [
     {
+      "id": "20261215-2249",
+      "body": "been a while ma man. The last few days I've been cooking on the question \"How might we use an AI to search for most efficient deployment architectures for well specified problems\". The first part of this is getting codex to go nuts and optimise how to best serve a cascaded voice pipeline. The main load parameter we want to maximise is number of concurrent calls, and we've setup a grader that mocks + proxies STT, LLM and TTS to inject faults and ensure that the audio that the caller (the grader) is sending is making it through to STT at the right cadence, simulate typical response time for LLM, and then stream mocked TTS where the audio is received by the grader and marked for correctness. Architectures that pass the correctness criteria have their submissions counted and we hook up all the telemetry and give it to Codex to iterate and cook on some more optimal architectures in the next iteration. \n\nthe experiment runs for 24 hours persistently (using codex cloud environments and persistent mode) day 1 results are already in, but I have to understand the wacky path it went on before we do a proper writeup. day 2 is already running (and we going serverless fellas).",
+      "tags": [
+        "ai"
+      ],
+      "links": [],
+      "created_at": "2026-12-15T11:49:00.000Z",
+      "attachments": []
+    },
+    {
       "id": "20261206-1153",
       "body": "I FINALLY DID IT!\n\n401 problems completed (not to mention the in-chapter exercises) marks the end of the geometry section in [Art of Problem Solving volume 1](https://artofproblemsolving.com/store/book/aops-vol1). From here on out it's smooth sailing functions, probability and proof techniques which I'm pretty confident I'll breeze right through relative to how I slogged through geometry.\n\nThis project started when I left Lorikeet this year, late July. For the time being, I don't have obligations to a job, and that's a huge privilege to have. There'll be a time in the future where I'll need to work to afford the life I want to live, but that time is not now! With all this freed up time, I believe the most important thing is to do shit that I've always wanted to do, and keep doing it while I'm still learning and having fun. For math, that's been completing both AoPS volumes (that means every problem) and finally crushing Spivak's Calculus. That's a bit too lofty, so for December I'm projecting that we finish AoPS volume 1 (inshallah). Now that geometry is done, I'm pretty confident I can crush the rest! \n\nOn top of that, I hope we can tick off the majority of this list in December:\n- Build 5 \"apps\" (more so technology **app**lied to problems, not literally a web / mobile app)\n\t- Serve cascaded voice pipelines at scale (talking 10k concurrent calls) and understand the full stack behind it.\n\t- Voicemail and call screening evals for each country.\n\t- Personal knowledge base, done properly (local-first, but cloud connected) \n\t- CMU's database course completed (with the help of AI of course, I don't necessarily need to do the programming these days, but I can have a socratic tutor and we can build it together)\n\t- Something that uses spatial data (e.g. LIDAR, photo, video) in a meaningful way. For example, a better Stokt.\n- Read a lot of non fiction.\n\t- Economics; a user's guide.\n\t- The static analysis book.\n\t- Designing data intensive systems (finally)\n\n*Let's crush it.*",
       "tags": [
@@ -388,6 +398,272 @@
     }
   ],
   "ankiDays": {
+    "2026-12-15": {
+      "due": 1,
+      "reviewed": 0,
+      "cards": [
+        {
+          "front": "What does message integrity mean when checking a signed file?",
+          "back": "The bytes you received match the bytes that were signed.\nA change can still happen in transit. Verification lets you detect it.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A file is signed and published in plaintext. What security property would keep its contents hidden from unauthorised readers?",
+          "back": "Confidentiality. A signature alone leaves the contents readable.\nEncryption can provide confidentiality.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "In a public-key signature scheme, what two inputs does the signer need to produce a signature on a particular file?",
+          "back": "The file’s exact bytes and the signer’s private key.\nSome schemes also use fresh randomness internally.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Write the interface of a detached signature verifier. A detached signature is supplied separately from the message.",
+          "back": "verify(public_key, message, signature) → true or false\nA valid result means the signature checks out for this message under this key.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A proposed verifier recreates an acceptable signature from the public key and message alone, then compares it with the received signature. Why is this insecure?",
+          "back": "Anyone can run the same public calculation to sign a message of their choice.\nA verifier only needs to check the signature it receives.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A release download includes a file, a signature and a public key. All three came from the same untrusted mirror. Verification succeeds. What evidence is still missing?",
+          "back": "An independent reason to trust that the public key belongs to the publisher.\nSomeone controlling the mirror could supply a different key and sign a replacement file.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Two valid private keys map to the same public verification key. Why can either holder pass verification as the other if that key is the only identity check?",
+          "back": "Correctness requires the verifier to accept signatures from either private key under that public key.\nThe two signatures can differ. The verifier has no separate input identifying which holder signed.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Two unrelated cloud tasks share an outbound IP address. Why can’t a Google Cloud service use that address alone to decide which task belongs to your project?",
+          "back": "Both tasks present the same network address. The service needs evidence that distinguishes their identities.\nA signed statement from a trusted issuer could carry that distinction if the issuer controls the identity field.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A Codex task can now reach a storage endpoint after you add the domain to an allowlist. What does this establish about permission to read a private object?",
+          "back": "Nothing about that permission. The allowlist permits network traffic to the destination.\nThe storage service still evaluates the request and its access policy.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "How do you state injectivity of a function f using two arbitrary inputs a and b?",
+          "back": "If f(a) = f(b), then a = b.\nEquivalently, distinct inputs always give distinct outputs.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A function is injective. What does that guarantee about reversing it for an output in its image?",
+          "back": "There is exactly one original input. Finding it could still be computationally expensive.\nThe image is the set of outputs the function actually produces.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "For a function f and a target output y, what is a preimage of y?",
+          "back": "Any input x for which f(x) = y.\nSeveral inputs may work. Recovering the original input is a stronger demand.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A toy scheme accepts any positive integer x such that x mod 7 = 4. The original secret is unknown. Why is finding an acceptable x easy?",
+          "back": "Choose 4, or any number of the form 4 + 7k for a nonnegative integer k.\nLosing information about the original input can leave many easy substitutes.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What computational asymmetry makes a function a candidate one-way function?",
+          "back": "It is efficient to evaluate, while finding any preimage of a typical generated output is computationally infeasible.\nThe input distribution, input size and resources available to the solver matter.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What extra capability distinguishes a trapdoor one-way function from an ordinary one-way function?",
+          "back": "Secret information makes inversion efficient for its holder.\nIn the toy signing model, everyone can evaluate the forward function.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Why can someone immediately reverse N = 37x but have difficulty recovering two large secret primes from N = pq?",
+          "back": "The first equation supplies a divisor. In the second, finding even one divisor is the hard step.\nOnce p is known, q = N ÷ p.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "For distinct primes p and q, why impose p < q if the map (p, q) → pq must be injective?",
+          "back": "It rules out swapping the same two factors. Unique prime factorisation then fixes the ordered pair.\nWithout the restriction, (3, 5) and (5, 3) both give 15.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "An algorithm uses n¹⁰ steps on an n-bit input. Why can a polynomial-time algorithm still be impractical at 2,048 bits?",
+          "back": "The exponent can make the actual work enormous. Here 2,048¹⁰ = 2¹¹⁰ steps.\nPolynomial time describes growth as input length increases.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "In complexity theory, what does it mean for a decision problem to be in NP?",
+          "back": "Every yes-instance has a polynomial-size certificate that a deterministic algorithm can verify in polynomial time.\nFor “Does N have a divisor between 2 and k?”, a suitable divisor is a certificate.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What puts a yes/no problem in the complexity class P?",
+          "back": "A deterministic algorithm can decide it in time polynomial in the input length.\nP is contained in NP. A fast solver can verify a yes-instance without using a certificate.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A security comparison lists RSA-2048, an elliptic curve called P-256 and AES-256. Why can’t you rank them by the numbers alone?",
+          "back": "The numbers measure different parameters, and the best known ways to attack each system have different costs.\nCompare the work needed under a specified threat model, such as classical or quantum computation.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "In the usual two-prime RSA construction, what is the modulus N?",
+          "back": "N is the product pq of two distinct secret primes.\nThe full RSA public key also contains a public exponent. N alone suffices for the factoring examples.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "An RSA modulus is about 2,048 bits, but one prime factor is only 16 bits. Why is trial division practical?",
+          "back": "One factor is below 2¹⁶. Fewer than 65,536 trial divisors suffice to find it.\nA zero remainder identifies a divisor. Dividing the modulus by that factor gives the other prime.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A direct search over possible prime factors looks infeasible. Why doesn’t that prove the corresponding RSA modulus is hard to factor?",
+          "back": "The estimate covers just one algorithm. A different algorithm might require much less work.\nA cost estimate for a particular method gives no lower bound for every possible method.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "For positive integers a and b, what is gcd(a, b)?",
+          "back": "The largest positive integer that divides both a and b without a remainder.\nDividing a fraction’s numerator and denominator by their GCD reduces it to lowest terms.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Using Euclid’s algorithm, what smaller pair replaces (119, 34) in one remainder step?",
+          "back": "(34, 17), because 119 = 3 × 34 + 17.\nThe update is (a, b) → (b, a mod b) for b > 0.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Let a = qb + r with integer values. If d divides b and r, why can’t d be a new common factor introduced by the remainder step?",
+          "back": "Since d divides b, it divides qb. It also divides r, so it divides their sum a.\nIn the other direction, any divisor of a and b divides r = a − qb. The common divisors are preserved.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Why does repeatedly replacing (a, b) with (b, a mod b) terminate for positive integers?",
+          "back": "The second number strictly decreases while it is positive, and it can never become negative.\nAt (a, 0), the answer is a because every positive divisor of a also divides zero.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Two toy RSA moduli are N₁ = pq and N₂ = pr, with p, q, r distinct primes. How can you efficiently recover the common prime using only the public moduli?",
+          "back": "Compute gcd(N₁, N₂). The only shared prime is p, so the result is p.\nNo trial search over possible primes is needed.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Two copies of the same RSA modulus N appear in a dataset. Why does computing their GCD fail to reveal either prime factor?",
+          "back": "gcd(N, N) = N. The whole modulus gives no proper factor.\nFor a useful split, the GCD d must satisfy 1 < d < N.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "How can 1,024-bit primes be easy to find at random yet impractical to list exhaustively?",
+          "back": "Finding one depends on the fraction of candidates that are prime. Listing them all depends on their enormous total count.\nRoughly 1 in 355 odd candidates is prime, yet the full interval contains about 1.27 × 10³⁰⁵ primes.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What does the prime number theorem estimate about the number of primes at or below a large x?",
+          "back": "The count π(x) is approximately x / ln(x), where ln is the natural logarithm.\nFor a whole interval, subtract the estimated counts at its endpoints.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Near a large number x, the prime density is roughly 1 / ln(x). If ln(x) ≈ 710, why do random odd candidates take about 355 tries per prime on average?",
+          "back": "Almost all primes are odd. Excluding even numbers doubles the success probability to about 2 / 710.\nFor independent trials, the mean waiting time is the reciprocal of the success probability.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "How can a cryptographic library generate a large probable prime without a stored list of primes?",
+          "back": "Sample a random odd candidate of the required size using a secure generator, test it for primality, and repeat until one passes.\nReal key generators also enforce constraints specific to the algorithm.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "How can a primality test reject a large integer as composite without finding its prime factors?",
+          "back": "It can find a property that every prime must satisfy but that this number violates.\nA witness of compositeness can establish that a factorisation exists without revealing the factors.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What does passing several independent Miller–Rabin rounds establish about an odd candidate?",
+          "back": "It is a probable prime. Each correctly sampled round reduces the chance of accepting a composite.\nPassing a finite set of random rounds alone does not constitute a proof of primality.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Devices independently sample primes uniformly from the same huge set. If the total number of draws doubles and collisions are rare, how does the chance of any repeated prime change?",
+          "back": "It roughly quadruples because the number of pairs grows approximately with the square of the draw count.\nAmong k draws there are k(k − 1)/2 pairs. Each pair has the same chance of matching.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A fleet of new devices generates distinct RSA moduli, yet many moduli share one prime. What part of key generation would you investigate first, and why?",
+          "back": "Check how the devices initialise their random generators. Repeated or predictable starting states can produce repeated primes.\nIndependent sampling from a sufficiently large pool makes these coincidences extraordinarily unlikely.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What is the role of a seed in a deterministic pseudorandom number generator?",
+          "back": "It initialises the generator’s internal state.\nThe same initial state and sequence of calls reproduce the same outputs if there is no fresh input.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What extra property should a cryptographically secure pseudorandom number generator have when its algorithm is public?",
+          "back": "With a well-seeded, secret state, predicting future output from past output should be computationally infeasible.\nThe algorithm can be public because unpredictability comes from hidden state.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What does it mean for a uniformly chosen seed to contain k bits of entropy?",
+          "back": "There are 2ᵏ equally likely seed values.\nFor biased sources, the number of representable values alone can overstate uncertainty.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A deterministic key generator uses only a uniform 32-bit seed to make a 2,048-bit modulus. What bounds the number of distinct moduli it can produce?",
+          "back": "At most 2³² moduli. Every possible seed determines at most one output.\nThe cost per trial still depends on how much work the generator performs.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A generator uses its first pseudorandom output to choose how many further outputs to discard. Why doesn’t that create independent uncertainty about its state?",
+          "back": "Each candidate seed fixes the skip count as well as the subsequent outputs.\nReplaying extra calls may cost time, but there is no additional independent choice to guess.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A device starts with a uniform 32-bit seed and then obtains 20 genuinely independent, secret, uniform random bits. How many possible input pairs are there?",
+          "back": "2³² × 2²⁰ = 2⁵² possible pairs.\nThis counts inputs. Whether the output retains all that uncertainty depends on how the inputs are used.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "In a toy signature model, f is a public permutation and only the signer can efficiently invert it. What signature s makes the check f(s) = m pass for message number m?",
+          "back": "Compute s = f⁻¹(m) using the private trapdoor.\nThis illustrates the algebra. Raw inversion alone is an insecure signature scheme.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A toy verifier accepts exactly when f(s) = m, where f is public. How can someone produce an accepted pair without inverting f?",
+          "back": "Choose a signature value s first, then set the message m to f(s).\nThe forger controls s but generally cannot choose in advance which message will result.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What does an existential forgery demonstrate about a digital signature scheme?",
+          "back": "Someone without the signing key can produce a valid signature for at least one message the signer never signed.\nThe forger need not be able to sign a particular message chosen ahead of time.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What is the digest of a message under SHA-256?",
+          "back": "The 256-bit value obtained by applying SHA-256 to the message’s bytes.\nThe output length stays fixed even when the input is a large file.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What task should be infeasible if a hash function H has preimage resistance?",
+          "back": "Given a target digest y, find any message m with H(m) = y.\nThe target digest is fixed before the search starts.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "What task should be infeasible if a hash function H has collision resistance?",
+          "back": "Find any two distinct messages m₁ and m₂ such that H(m₁) = H(m₂).\nThe searcher can choose both messages.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "Why must SHA-256 have collisions even if finding one is infeasible?",
+          "back": "There are more possible messages than the 2²⁵⁶ possible digests, so some different messages must share a digest.\nExistence alone supplies no efficient method for finding a pair.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        },
+        {
+          "front": "A download mirror provides a file and its SHA-256 digest. Why can someone controlling the mirror replace the file without failing this check?",
+          "back": "They can compute the digest of the replacement and publish that too.\nThe expected digest needs an independent source of authenticity, such as a signature verified under a trusted key.",
+          "created_at": "2026-12-15T09:44:00.000Z"
+        }
+      ]
+    },
     "2026-12-14": {
       "due": 0,
       "reviewed": 19,
