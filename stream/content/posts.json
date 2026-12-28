@@ -2,6 +2,14 @@
   "version": 1,
   "posts": [
     {
+      "id": "20261228-2335",
+      "body": "Back to Neetcode 150 grinding. Today was ambitious. We wanted to do 5 neet, some math, some OS study, DDIA reading, Singapore PM's recommended reading, yoga, climbing _AND_ make ramen noodles? Someone gotta tell morning Ridge to calm tf down. We did the yoga and climbing (also running!) but only managed 4 neets. Proud that instead of trying to bludgeon my way through them, I've stopped and refined each one + extended it. Gonna Campsie library tomorrow to borrow the infinity machine, and try my luck at the ULTRA lock in day again.",
+      "tags": [],
+      "links": [],
+      "created_at": "2026-12-28T12:35:00.000Z",
+      "attachments": []
+    },
+    {
       "id": "20261215-2249",
       "body": "been a while ma man. The last few days I've been cooking on the question \"How might we use an AI to search for most efficient deployment architectures for well specified problems\". The first part of this is getting codex to go nuts and optimise how to best serve a cascaded voice pipeline. The main load parameter we want to maximise is number of concurrent calls, and we've setup a grader that mocks + proxies STT, LLM and TTS to inject faults and ensure that the audio that the caller (the grader) is sending is making it through to STT at the right cadence, simulate typical response time for LLM, and then stream mocked TTS where the audio is received by the grader and marked for correctness. Architectures that pass the correctness criteria have their submissions counted and we hook up all the telemetry and give it to Codex to iterate and cook on some more optimal architectures in the next iteration. \n\nthe experiment runs for 24 hours persistently (using codex cloud environments and persistent mode) day 1 results are already in, but I have to understand the wacky path it went on before we do a proper writeup. day 2 is already running (and we going serverless fellas).",
       "tags": [
@@ -398,6 +406,11 @@
     }
   ],
   "ankiDays": {
+    "2026-12-28": {
+      "due": 5,
+      "reviewed": 0,
+      "cards": []
+    },
     "2026-12-15": {
       "due": 1,
       "reviewed": 0,
