@@ -2,6 +2,14 @@
   "version": 1,
   "posts": [
     {
+      "id": "20261229-2326",
+      "body": "Yeah, today was a doozy. I did five problems on NeetCode and more importantly, did day one of my OS study. I have always been interested in systems and low-level programming and just understanding what the computer does. And with this OS course made by Astra, it gives me this three-month roadmap for, one, evaluating whether or not I have what it takes to, you know, stick with a course. \n\nSo far on day one, it's really interesting. We're just doing stuff around, bit manipulation applied to device drivers and setting fields there, as well as doing dimensional analysis and modeling certain throughput problems. The second reason is well, just figuring out whether or not I have the chops after the three months to tango with the potential of doing some more study at university in this space. I think that, you know, as software gets cheap, robotics is more prevalent and as real-time systems become more prevalent, it's just more important to understand that hardware-software interplay and the layers underneath our programs even more. Learning more about the layers underneath will just allow me to have a richer mental experience, and have more ideas of what we should strive for our computing environments. \n\nThat was dictated by Codex btw, with some very heavy edits removing me saying \"like\" 500 times. See ya tomorrow! Scorcher.",
+      "tags": [],
+      "links": [],
+      "created_at": "2026-12-29T12:26:00.000Z",
+      "attachments": []
+    },
+    {
       "id": "20261228-2335",
       "body": "Back to Neetcode 150 grinding. Today was ambitious. We wanted to do 5 neet, some math, some OS study, DDIA reading, Singapore PM's recommended reading, yoga, climbing _AND_ make ramen noodles? Someone gotta tell morning Ridge to calm tf down. We did the yoga and climbing (also running!) but only managed 4 neets. Proud that instead of trying to bludgeon my way through them, I've stopped and refined each one + extended it. Gonna Campsie library tomorrow to borrow the infinity machine, and try my luck at the ULTRA lock in day again.\n\nOh, and to practice a bit of recall, the neets were:\n- Serialising and deserialising binary trees (started with heap array representation, but realised that it's way too much memory for degenerate trees. Instead used level order, BFS shenanigans both ways, and saw that an in-order has ambiguous serialisation ordering, likely can do pre-order)\n- Valid BST checks (did it with a pointer that stored the prev element, so do a in order traversal and check current node against the value stored in the prev element pointer. Found that we could've maintained a range tree like min/max bound as we make our way down which is simpler).\n- Longest substring with replacement (doozy, still gotta quickly rule out DP as I spent time faffing around trying to find an efficient recurrence relation. Built up a window using observation that the number of replacements in the window is window length minus the most frequent character in the window. As we have replacements to use, continue increasing window size, and decrease window size where we can't use replacements)\n- Car fleets (simpler stuff, the list of cars can be squashed into contiguous subsets for some definition and the problem was finding out how many subsets there were, this one tested my C++ ranges usage more than the problem solving)\nRanges are funky. Cool, and very functional pipey style but I don't have a good mental model of how they work yet, and because of that, I'm looking up a lot of things while procrastinating building that model so I don't have to look things up. Probably tomorrow we'll understand it.",
       "tags": [],
@@ -406,6 +414,11 @@
     }
   ],
   "ankiDays": {
+    "2026-12-29": {
+      "due": 7,
+      "reviewed": 0,
+      "cards": []
+    },
     "2026-12-28": {
       "due": 5,
       "reviewed": 0,
