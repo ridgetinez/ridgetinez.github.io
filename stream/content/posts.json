@@ -417,7 +417,58 @@
     "2026-12-29": {
       "due": 7,
       "reviewed": 0,
-      "cards": []
+      "cards": [
+        {
+          "front": "A 32-bit little-endian word 0x72D49B31 starts at address 0x6000. Which byte is at 0x6002?",
+          "back": "0xD4.\nIn increasing address order the bytes are 31, 9B, D4, 72 (hex). Offset two selects the third byte. The bits within each byte keep their order.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        },
+        {
+          "front": "An unsigned status byte x is 0xB4. A field occupies bits 5–2 inclusive, with bit 0 on the right. A mask gives x & 0x3C = 0x34. What is the field’s decoded decimal value?",
+          "back": "13.\n0x34 >> 2 = 0xD = 13. Masking leaves the selected bits in place. Shifting gives the field’s lowest bit weight 1.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        },
+        {
+          "front": "In a C unsigned int x, replace bits 6–4 inclusive with 5. What expression works for every original value of x while preserving all other bits? Bit 0 is the least significant.",
+          "back": "(x & ~(7u << 4)) | (5u << 4)\nClear exactly three bits, then insert 101₂ in the same position. OR alone could leave an unwanted 1 in the middle.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        },
+        {
+          "front": "A driver must set the exact requested channel or report an error. It accepts any unsigned channel p and stores p & 0xF in a four-bit field. Why would you reject this design?",
+          "back": "It silently maps invalid requests onto valid channels.\nFor example, 18 becomes 2. Masking protects adjacent bits but violates the caller’s contract. Reject p > 15 before changing the register.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        },
+        {
+          "front": "In C with 32-bit int, two uint8_t counter readings are old = 248 and now = 4. Why does storing now − old in uint8_t give 12, while storing it in uint16_t gives 65,292?",
+          "back": "Both subtractions produce int −244. The destination determines the final modulus.\nThe operands promote to int before subtraction. Converting −244 modulo 256 gives 12. Modulo 65,536 it gives 65,292. Only the first matches the eight-bit counter’s cycle.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        },
+        {
+          "front": "A wrapping 8-bit counter can increment at most once per millisecond. Reads are scheduled 252 ms apart and may run 0–4 ms late. With no overflow signal, why can the exact increment count be ambiguous?",
+          "back": "The gap can reach 256 ms, allowing a full cycle. Zero and 256 increments then give identical readings.\nAn on-time read followed by a maximally late read is enough. Crossing zero is fine if fewer than 256 increments are possible between readings.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        },
+        {
+          "front": "A device writes 1,048,576 bytes per second. One tool shows 1 MiB/s. What rate should a tool using decimal MB/s show for the same stream?",
+          "back": "1.048576 MB/s.\n1 MiB = 2²⁰ bytes. 1 MB = 10⁶ bytes. Divide the byte rate by the number of bytes in the requested unit.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        },
+        {
+          "front": "A 960 Mbit/s link carries 1,200-byte packets with 1,000 useful bytes each. A concurrent CPU stage handles 75,000 packets/s. With no other limits, what is the maximum sustained payload rate in decimal MB/s?",
+          "back": "75 MB/s, limited by the CPU.\nThe link allows 960,000,000 ÷ (1,200 × 8) = 100,000 packets/s. Take the smaller packet rate first, then multiply by 1,000 useful bytes per packet.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        },
+        {
+          "front": "Each packet needs 24,000 cycles on one 2 GHz core. A packet arrives every 8 µs, alternating between two initially idle cores. Why does a 10 µs deadline fail even though the system keeps up?",
+          "back": "One packet takes 12 µs even with no queueing. Its deadline is 10 µs.\nAt 2,000 cycles/µs, each core finishes before its next arrival 16 µs later. Parallel cores increase aggregate capacity. Each packet still runs on only one core.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        },
+        {
+          "front": "Seven identical packets arrive together at four idle 2 GHz cores. Each packet runs on one core, with balanced assignment and no overhead. What is the largest cycle budget per packet if all must finish within 14 µs?",
+          "back": "14,000 cycles per packet.\nEven the best split is 2, 2, 2, 1. A busy core must finish two packets in 14 µs. Each gets 7 µs × 2,000 cycles/µs. The idle slot on the fourth core cannot shorten the other queues.",
+          "created_at": "2026-12-29T12:29:00.000Z"
+        }
+      ]
     },
     "2026-12-28": {
       "due": 5,
